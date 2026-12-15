@@ -227,6 +227,7 @@ pub fn set_icon_scale(scale: i32) {
 /// The library's `GuiDrawIcon`: `void GuiDrawIcon(int iconId, int posX, int posY, int pixelSize, Color color)`.
 #[main_thread]
 pub fn draw_icon(icon_id: i32, pos_x: i32, pos_y: i32, pixel_size: i32, color: rl::Color) {
+    window()
     // `GuiDrawIcon` reads `guiIconsPtr[icon_id*8 + i]` unchecked, of 512 icons.
     if icon_id < 0 || icon_id >= 512 {
         panic!("raygui has 512 icons, 0 to 511")
@@ -247,6 +248,7 @@ pub fn get_text_width(text: &cstr) -> i32 {
 /// The library's `GuiWindowBox`: `int GuiWindowBox(Rectangle bounds, const char *title)`.
 #[main_thread]
 pub fn window_box(bounds: rl::Rectangle, title: &cstr) -> i32 {
+    window()
     return native::GuiWindowBox(rectangle_to_c(bounds), title)
 }
 
@@ -255,6 +257,7 @@ pub fn window_box(bounds: rl::Rectangle, title: &cstr) -> i32 {
 /// The library's `GuiGroupBox`: `int GuiGroupBox(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn group_box(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiGroupBox(rectangle_to_c(bounds), text)
 }
 
@@ -263,6 +266,7 @@ pub fn group_box(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiLine`: `int GuiLine(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn line(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiLine(rectangle_to_c(bounds), text)
 }
 
@@ -271,6 +275,7 @@ pub fn line(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiPanel`: `int GuiPanel(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn panel(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiPanel(rectangle_to_c(bounds), text)
 }
 
@@ -279,6 +284,7 @@ pub fn panel(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiLabel`: `int GuiLabel(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn label(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiLabel(rectangle_to_c(bounds), text)
 }
 
@@ -287,6 +293,7 @@ pub fn label(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiButton`: `int GuiButton(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn button(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiButton(rectangle_to_c(bounds), text)
 }
 
@@ -295,6 +302,7 @@ pub fn button(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiLabelButton`: `int GuiLabelButton(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn label_button(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiLabelButton(rectangle_to_c(bounds), text)
 }
 
@@ -306,6 +314,7 @@ pub fn label_button(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// last byte is set to 0 first, so text that filled it is cut there rather than read past.
 #[main_thread]
 pub fn text_box(bounds: rl::Rectangle, text: &mut []i8, edit_mode: bool) -> i32 {
+    window()
     text[text.len - 1] = 0
     return native::GuiTextBox(rectangle_to_c(bounds), text, edit_mode)
 }
@@ -315,6 +324,7 @@ pub fn text_box(bounds: rl::Rectangle, text: &mut []i8, edit_mode: bool) -> i32 
 /// The library's `GuiStatusBar`: `int GuiStatusBar(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn status_bar(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiStatusBar(rectangle_to_c(bounds), text)
 }
 
@@ -323,6 +333,7 @@ pub fn status_bar(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiDummyRec`: `int GuiDummyRec(Rectangle bounds, const char *text)`.
 #[main_thread]
 pub fn dummy_rec(bounds: rl::Rectangle, text: &cstr) -> i32 {
+    window()
     return native::GuiDummyRec(rectangle_to_c(bounds), text)
 }
 
@@ -338,6 +349,7 @@ pub fn dummy_rec(bounds: rl::Rectangle, text: &cstr) -> i32 {
 /// The library's `GuiColorPicker`: `int GuiColorPicker(Rectangle bounds, const char *text, Color *color)`.
 #[main_thread]
 pub fn color_picker(bounds: rl::Rectangle, text: &cstr, color: &mut rl::Color) -> i32 {
+    window()
     let mut color_c = color_to_c(color)
     let result = native::GuiColorPicker(rectangle_to_c(bounds), text, &mut color_c)
     color = color_from_c(color_c)
@@ -349,6 +361,7 @@ pub fn color_picker(bounds: rl::Rectangle, text: &cstr, color: &mut rl::Color) -
 /// The library's `GuiColorPanel`: `int GuiColorPanel(Rectangle bounds, const char *text, Color *color)`.
 #[main_thread]
 pub fn color_panel(bounds: rl::Rectangle, text: &cstr, color: &mut rl::Color) -> i32 {
+    window()
     let mut color_c = color_to_c(color)
     let result = native::GuiColorPanel(rectangle_to_c(bounds), text, &mut color_c)
     color = color_from_c(color_c)
@@ -401,6 +414,7 @@ pub fn scroll_panel(
     scroll: &mut rl::Vector2,
     view: &mut rl::Rectangle
 ) -> i32 {
+    window()
     let mut scroll_c = vector2_to_c(scroll)
     let mut view_c = rectangle_to_c(view)
     let result = native::GuiScrollPanel(rectangle_to_c(bounds), text, rectangle_to_c(content), &mut scroll_c, &mut view_c)
@@ -420,6 +434,7 @@ pub fn grid(
     subdivs: i32,
     mouse_cell: &mut rl::Vector2
 ) -> i32 {
+    window()
     // `i % subdivs` for each line, and `bounds.width / spacing` lines.
     if subdivs <= 0 || !(spacing > 0) {
         panic!("a grid has a spacing above 0 and one subdivision or more")
@@ -437,6 +452,7 @@ pub fn grid(
 /// The library's `GuiColorPickerHSV`: `int GuiColorPickerHSV(Rectangle bounds, const char *text, Vector3 *colorHsv)`.
 #[main_thread]
 pub fn color_picker_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::Vector3) -> i32 {
+    window()
     let mut color_hsv_c = vector3_to_c(color_hsv)
     let result = native::GuiColorPickerHSV(rectangle_to_c(bounds), text, &mut color_hsv_c)
     color_hsv = vector3_from_c(color_hsv_c)
@@ -448,6 +464,7 @@ pub fn color_picker_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::
 /// The library's `GuiColorPanelHSV`: `int GuiColorPanelHSV(Rectangle bounds, const char *text, Vector3 *colorHsv)`.
 #[main_thread]
 pub fn color_panel_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::Vector3) -> i32 {
+    window()
     let mut color_hsv_c = vector3_to_c(color_hsv)
     let result = native::GuiColorPanelHSV(rectangle_to_c(bounds), text, &mut color_hsv_c)
     color_hsv = vector3_from_c(color_hsv_c)
@@ -492,6 +509,7 @@ pub fn load_icons_from_memory(file_data: &[]u8) {
 /// The library's `GuiToggle`: `int GuiToggle(Rectangle bounds, const char *text, bool *active)`.
 #[main_thread]
 pub fn toggle(bounds: rl::Rectangle, text: &cstr, active: &mut bool) -> i32 {
+    window()
     return native::GuiToggle(rectangle_to_c(bounds), text, active)
 }
 
@@ -500,6 +518,7 @@ pub fn toggle(bounds: rl::Rectangle, text: &cstr, active: &mut bool) -> i32 {
 /// The library's `GuiToggleGroup`: `int GuiToggleGroup(Rectangle bounds, const char *text, int *active)`.
 #[main_thread]
 pub fn toggle_group(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
+    window()
     // Each item is copied into a buffer of 256 bytes, a 0 after it, unchecked.
     let mut k = 0
     for b in text as &str as &[]u8 {
@@ -520,6 +539,7 @@ pub fn toggle_group(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32
 /// The library's `GuiToggleSlider`: `int GuiToggleSlider(Rectangle bounds, const char *text, int *active)`.
 #[main_thread]
 pub fn toggle_slider(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
+    window()
     // `items[*active]`: one too many is turned to 0, and a negative one is read.
     if active < 0 {
         active = 0
@@ -533,6 +553,7 @@ pub fn toggle_slider(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i3
 /// The library's `GuiCheckBox`: `int GuiCheckBox(Rectangle bounds, const char *text, bool *checked)`.
 #[main_thread]
 pub fn check_box(bounds: rl::Rectangle, text: &cstr, checked: &mut bool) -> i32 {
+    window()
     return native::GuiCheckBox(rectangle_to_c(bounds), text, checked)
 }
 
@@ -541,6 +562,7 @@ pub fn check_box(bounds: rl::Rectangle, text: &cstr, checked: &mut bool) -> i32 
 /// The library's `GuiComboBox`: `int GuiComboBox(Rectangle bounds, const char *text, int *active)`.
 #[main_thread]
 pub fn combo_box(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
+    window()
     items(text)
     return native::GuiComboBox(rectangle_to_c(bounds), text, active)
 }
@@ -550,6 +572,7 @@ pub fn combo_box(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
 /// The library's `GuiDropdownBox`: `int GuiDropdownBox(Rectangle bounds, const char *text, int *active, bool editMode)`.
 #[main_thread]
 pub fn dropdown_box(bounds: rl::Rectangle, text: &cstr, active: &mut i32, edit_mode: bool) -> i32 {
+    window()
     // `items[*active]`, unchecked.
     let n = items(text)
     if active < 0 {
@@ -572,6 +595,7 @@ pub fn spinner(
     max_value: i32,
     edit_mode: bool
 ) -> i32 {
+    window()
     return native::GuiSpinner(rectangle_to_c(bounds), text, value, min_value, max_value, edit_mode)
 }
 
@@ -587,6 +611,7 @@ pub fn value_box(
     max_value: i32,
     edit_mode: bool
 ) -> i32 {
+    window()
     return native::GuiValueBox(rectangle_to_c(bounds), text, value, min_value, max_value, edit_mode)
 }
 
@@ -604,6 +629,7 @@ pub fn value_box_float(
     value: &mut f32,
     edit_mode: bool
 ) -> i32 {
+    window()
     text_value[32] = 0
     return native::GuiValueBoxFloat(rectangle_to_c(bounds), text, &mut text_value[0], value, edit_mode)
 }
@@ -620,6 +646,7 @@ pub fn slider(
     min_value: f32,
     max_value: f32
 ) -> i32 {
+    window()
     return native::GuiSlider(rectangle_to_c(bounds), text_left, text_right, value, min_value, max_value)
 }
 
@@ -635,6 +662,7 @@ pub fn slider_bar(
     min_value: f32,
     max_value: f32
 ) -> i32 {
+    window()
     return native::GuiSliderBar(rectangle_to_c(bounds), text_left, text_right, value, min_value, max_value)
 }
 
@@ -650,6 +678,7 @@ pub fn progress_bar(
     min_value: f32,
     max_value: f32
 ) -> i32 {
+    window()
     return native::GuiProgressBar(rectangle_to_c(bounds), text_left, text_right, value, min_value, max_value)
 }
 
@@ -663,6 +692,7 @@ pub fn list_view(
     scroll_index: &mut i32,
     active: &mut i32
 ) -> i32 {
+    window()
     items(text)
     return native::GuiListView(rectangle_to_c(bounds), text, scroll_index, active)
 }
@@ -688,6 +718,7 @@ pub fn list_view_ex(
 /// The library's `GuiTabBar`: `int GuiTabBar(Rectangle bounds, const char *text, int *hscroll, int *active)`.
 #[main_thread]
 pub fn tab_bar(bounds: rl::Rectangle, text: &cstr, hscroll: &mut i32, active: &mut i32) -> i32 {
+    window()
     items(text)
     return native::GuiTabBar(rectangle_to_c(bounds), text, hscroll, active)
 }
@@ -719,6 +750,7 @@ pub fn message_box(
     btn_text: &cstr,
     btn_active: &mut i32
 ) -> i32 {
+    window()
     items(btn_text)
     return native::GuiMessageBox(rectangle_to_c(bounds), title, message, btn_text, btn_active)
 }
@@ -739,6 +771,7 @@ pub fn text_input_box(
     btn_active: &mut i32,
     secret_view_active: &mut bool
 ) -> i32 {
+    window()
     items(btn_text)
     text[text.len - 1] = 0
     return native::GuiTextInputBox(rectangle_to_c(bounds), title, message, text, btn_text, btn_active, secret_view_active)
@@ -749,6 +782,7 @@ pub fn text_input_box(
 /// The library's `GuiColorBarAlpha`: `int GuiColorBarAlpha(Rectangle bounds, const char *text, float *alpha)`.
 #[main_thread]
 pub fn color_bar_alpha(bounds: rl::Rectangle, text: &cstr, alpha: &mut f32) -> i32 {
+    window()
     return native::GuiColorBarAlpha(rectangle_to_c(bounds), text, alpha)
 }
 
@@ -757,6 +791,7 @@ pub fn color_bar_alpha(bounds: rl::Rectangle, text: &cstr, alpha: &mut f32) -> i
 /// The library's `GuiColorBarHue`: `int GuiColorBarHue(Rectangle bounds, const char *text, float *value)`.
 #[main_thread]
 pub fn color_bar_hue(bounds: rl::Rectangle, text: &cstr, value: &mut f32) -> i32 {
+    window()
     return native::GuiColorBarHue(rectangle_to_c(bounds), text, value)
 }
 
@@ -777,5 +812,14 @@ pub fn icon_text(icon_id: i32, text: &cstr) -> String {
     // raygui's own buffer, NUL-terminated, which nothing writes before the copy is made.
     unsafe {
         return String(copied as &str)
+    }
+}
+
+/// raygui draws through raylib, which reaches through a null batch before `init_window` and
+/// after `close_window`.
+#[main_thread]
+fn window() {
+    if !rl::is_window_ready() {
+        panic!("raygui draws while a window is open: call rl::init_window first")
     }
 }

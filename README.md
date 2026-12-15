@@ -7,8 +7,8 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.1.0" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.1.1" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.2.0" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.2.0" }
 std = { open = true }
 ```
 
