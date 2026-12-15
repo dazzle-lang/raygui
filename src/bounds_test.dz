@@ -1,0 +1,15 @@
+// The checks this binding makes where raygui does not, which need no window: `dz test`.
+
+#[test]
+fn items_are_counted_as_raygui_splits_them() {
+    assert(items("One") == 1)
+    assert(items("One;Two;Three") == 3)
+    assert(items("One\nTwo;Three") == 3)
+    assert(items("") == 1)
+    // 200 separators make 128 items, the most raygui splits a text into.
+    let mut many = String()
+    for _ in 0..200 {
+        many.push_str(";")
+    }
+    assert(items(many.as_cstr()) == 128)
+}

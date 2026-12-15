@@ -8,7 +8,7 @@ one it calls and its C declaration.
 ```toml
 [dependencies]
 rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.1.0" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.1.0" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.1.1" }
 std = { open = true }
 ```
 
@@ -56,17 +56,26 @@ person has reviewed since, against raygui 5.0's source:
 - **`set_tooltip` takes text that lives as long as the program**, a literal: raygui keeps
   the pointer and draws it with the controls after it.
 - **`icon_text` returns a copy**, since raygui writes it into one buffer its next call
-  overwrites; `load_icons` does not load the icons' names, which raygui would allocate.
+  overwrites.
+- **What raygui indexes and does not check, this binding checks**, and panics on what would
+  reach past it: a style's control and property (`set_style`, `get_style`), the state
+  (`set_state`, which every control reads its colors by), an icon (`draw_icon`), a grid's
+  subdivisions, the item a dropdown or a toggle slider shows (kept among its items), and
+  text raygui copies into a buffer of its own: a control's items, `"One;Two"`, under 1024
+  bytes, each of a toggle group's under 256, and `icon_text`'s under 1019.
+- **`load_font(file, size)` gives raygui a font it owns**, as it owns a style's:
+  `load_style_default` frees it, so an `rl::Font`, which frees itself, is not taken.
+  `font_base_size` is what `GuiGetFont` gives a program.
 
 What is not reviewed is still under `#[review]`, and a program that calls it does not
-compile. `dz check` in this folder lists every one: `set_font` and `get_font`, which need
-the raylib binding's `rl::Font` to lend the library's value; `get_icons`, raygui's own
-array; and `list_view_ex` and `tab_bar_ex`, which take an array of C strings, where
+compile. `dz check` in this folder lists every one: `load_icons` and
+`load_icons_from_memory`, since raygui then reads the file's icons while a text may name
+any of 512, and its own files hold 256; `get_icons`, raygui's own array; and `list_view_ex` and `tab_bar_ex`, which take an array of C strings, where
 `list_view` and `tab_bar` take them as one text, `"One;Two;Three"`.
 
 ## Working on it
 
-`dz check` lists what awaits review. To review a function, answer its `#[review]` question
+`dz check` lists what awaits review, and `dz test` runs the tests. To review a function, answer its `#[review]` question
 in the code and remove the attribute.
 
 When raygui has a new release, change the recipe's `version` and run `dz bind native --out .

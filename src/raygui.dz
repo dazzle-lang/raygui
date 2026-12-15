@@ -50,6 +50,34 @@ fn gui_style_prop_from_c(v: native::GuiStyleProp) -> GuiStyleProp {
     return GuiStyleProp{ controlId: v.controlId, propertyId: v.propertyId, propertyValue: v.propertyValue }
 }
 
+// What raygui 5.0 indexes with its arguments and does not check, which this binding checks
+// in its place (read against its source on 2026-12-15).
+
+/// `GuiSetStyle` and `GuiGetStyle` reach `guiStyle[control*24 + property]` unchecked: 16
+/// controls, of 16 base and 8 extended properties each.
+fn style_at(control: i32, property: i32) {
+    if control < 0 || control >= 16 || property < 0 || property >= 24 {
+        panic!("raygui has 16 controls of 24 style properties")
+    }
+}
+
+/// How many items raygui splits a control's `"One;Two"` into (`GuiTextSplit`): one more than
+/// its `;`s and line breaks, 128 at most. It splits a copy, in a buffer of 1024 bytes, and
+/// leaves the last item unended when the text fills it, so the text is held under that.
+fn items(text: &cstr) -> i32 {
+    let s = text as &str
+    if s.byte_len >= 1024 {
+        panic!("raygui splits a control's items out of 1023 bytes at most")
+    }
+    let mut n = 1
+    for b in s as &[]u8 {
+        if (b == ';' as u8 || b == '\n' as u8) && n < 128 {
+            n += 1
+        }
+    }
+    return n
+}
+
 /// Enable gui controls (global state)
 ///
 /// The library's `GuiEnable`: `void GuiEnable(void)`.
@@ -103,6 +131,10 @@ pub fn set_alpha(alpha: f32) {
 /// The library's `GuiSetState`: `void GuiSetState(int state)`.
 #[main_thread]
 pub fn set_state(state: i32) {
+    // Every control reads its colors at `property + state*3` (`GuiGetStyle`).
+    if state < 0 || state > 3 {
+        panic!("a raygui state is one of STATE_NORMAL to STATE_DISABLED, 0 to 3")
+    }
     native::GuiSetState(state)
 }
 
@@ -119,6 +151,7 @@ pub fn get_state() -> i32 {
 /// The library's `GuiSetStyle`: `void GuiSetStyle(int control, int property, int value)`.
 #[main_thread]
 pub fn set_style(control: i32, property: i32, value: i32) {
+    style_at(control, property)
     native::GuiSetStyle(control, property, value)
 }
 
@@ -127,6 +160,7 @@ pub fn set_style(control: i32, property: i32, value: i32) {
 /// The library's `GuiGetStyle`: `int GuiGetStyle(int control, int property)`.
 #[main_thread]
 pub fn get_style(control: i32, property: i32) -> i32 {
+    style_at(control, property)
     return native::GuiGetStyle(control, property)
 }
 
@@ -193,6 +227,10 @@ pub fn set_icon_scale(scale: i32) {
 /// The library's `GuiDrawIcon`: `void GuiDrawIcon(int iconId, int posX, int posY, int pixelSize, Color color)`.
 #[main_thread]
 pub fn draw_icon(icon_id: i32, pos_x: i32, pos_y: i32, pixel_size: i32, color: rl::Color) {
+    // `GuiDrawIcon` reads `guiIconsPtr[icon_id*8 + i]` unchecked, of 512 icons.
+    if icon_id < 0 || icon_id >= 512 {
+        panic!("raygui has 512 icons, 0 to 511")
+    }
     native::GuiDrawIcon(icon_id, pos_x, pos_y, pixel_size, color_to_c(color))
 }
 
@@ -319,23 +357,35 @@ pub fn color_panel(bounds: rl::Rectangle, text: &cstr, color: &mut rl::Color) ->
 
 // --- Font
 
-/// Set gui custom font (global state)
+/// Load the font raygui draws with
 ///
 /// The library's `GuiSetFont`: `void GuiSetFont(Font font)`.
+///
+/// The font is loaded from `file_name` at `font_size` and given to raygui, which owns it
+/// from then on, as it owns a style's: `load_style_default` frees it. An `rl::Font` is not
+/// taken, since raygui may free it while it still holds it. The font it drew with before is
+/// not freed, as raygui frees none it is given but there. Returns `false`, changing nothing,
+/// when the file gives no font.
 #[main_thread]
-#[review("`font`: `rl::Font` is its binding's own and holds the library's value where this one cannot reach it: give `rl::Font` a way to lend it, or leave this function to that binding")]
-pub fn set_font(font: rl::Font) {
-    // native::GuiSetFont(font)
-    panic!("`set_font` awaits review")
+pub fn load_font(file_name: &cstr, font_size: i32) -> bool {
+    let font = native::LoadFontEx(file_name, font_size, null, 0)
+    // A file raylib cannot load gives an empty font, or its default one, neither the file's.
+    let empty = !native::IsFontValid(font) || font.texture.id == 0
+    if empty || font.texture.id == native::GetFontDefault().texture.id {
+        return false
+    }
+    native::GuiSetFont(font)
+    return true
 }
 
-/// Get gui custom font (global state)
+/// The size of the font raygui draws with
 ///
 /// The library's `GuiGetFont`: `Font GuiGetFont(void)`.
-#[review("returns a `Font`, which holds a pointer: who frees it, and with what?")]
-pub fn get_font() -> rl::Font {
-    // return native::GuiGetFont()
-    panic!("`get_font` awaits review")
+///
+/// Its size, which is all of it a program needs: the font is raygui's.
+#[main_thread]
+pub fn font_base_size() -> i32 {
+    return native::GuiGetFont().baseSize
 }
 
 // --- Vector2
@@ -370,6 +420,10 @@ pub fn grid(
     subdivs: i32,
     mouse_cell: &mut rl::Vector2
 ) -> i32 {
+    // `i % subdivs` for each line, and `bounds.width / spacing` lines.
+    if subdivs <= 0 || !(spacing > 0) {
+        panic!("a grid has a spacing above 0 and one subdivision or more")
+    }
     let mut mouse_cell_c = vector2_to_c(mouse_cell)
     let result = native::GuiGrid(rectangle_to_c(bounds), text, spacing, subdivs, &mut mouse_cell_c)
     mouse_cell = vector2_from_c(mouse_cell_c)
@@ -416,9 +470,10 @@ pub fn get_icons() -> ^mut u32 {
 /// The library's `GuiLoadIcons`: `char **GuiLoadIcons(const char *fileName, bool loadIconsName)`.
 ///
 /// The icons' names are not loaded: raygui would allocate them for the caller to free.
-#[main_thread]
+#[review("raygui then reads icons from the file's array, as many as it holds, while a control's text names icons up to 511 (`#300#`), and raygui's own files hold 256: a text reads past it")]
 pub fn load_icons(file_name: &cstr) {
-    native::GuiLoadIcons(file_name, false)
+    // native::GuiLoadIcons(file_name, false)
+    panic!("`load_icons` awaits review")
 }
 
 /// Load raygui icons file (.rgi) from memory into internal icons data
@@ -426,9 +481,10 @@ pub fn load_icons(file_name: &cstr) {
 /// The library's `GuiLoadIconsFromMemory`: `char **GuiLoadIconsFromMemory(const unsigned char *fileData, int dataSize, bool loadIconsName)`.
 ///
 /// The icons' names are not loaded, as `load_icons` does not; raygui keeps none of the bytes.
-#[main_thread]
+#[review("raygui then reads icons from the file's array, as many as it holds, while a control's text names icons up to 511 (`#300#`), and raygui's own files hold 256: a text reads past it")]
 pub fn load_icons_from_memory(file_data: &[]u8) {
-    native::GuiLoadIconsFromMemory(file_data, false)
+    // native::GuiLoadIconsFromMemory(file_data, false)
+    panic!("`load_icons_from_memory` awaits review")
 }
 
 /// Toggle Button control
@@ -444,6 +500,18 @@ pub fn toggle(bounds: rl::Rectangle, text: &cstr, active: &mut bool) -> i32 {
 /// The library's `GuiToggleGroup`: `int GuiToggleGroup(Rectangle bounds, const char *text, int *active)`.
 #[main_thread]
 pub fn toggle_group(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
+    // Each item is copied into a buffer of 256 bytes, a 0 after it, unchecked.
+    let mut k = 0
+    for b in text as &str as &[]u8 {
+        if b == ';' as u8 || b == '\n' as u8 {
+            k = 0
+        } else {
+            k += 1
+            if k > 255 {
+                panic!("raygui draws a toggle group's items of 255 bytes at most")
+            }
+        }
+    }
     return native::GuiToggleGroup(rectangle_to_c(bounds), text, active)
 }
 
@@ -452,6 +520,11 @@ pub fn toggle_group(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32
 /// The library's `GuiToggleSlider`: `int GuiToggleSlider(Rectangle bounds, const char *text, int *active)`.
 #[main_thread]
 pub fn toggle_slider(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
+    // `items[*active]`: one too many is turned to 0, and a negative one is read.
+    if active < 0 {
+        active = 0
+    }
+    items(text)
     return native::GuiToggleSlider(rectangle_to_c(bounds), text, active)
 }
 
@@ -468,6 +541,7 @@ pub fn check_box(bounds: rl::Rectangle, text: &cstr, checked: &mut bool) -> i32 
 /// The library's `GuiComboBox`: `int GuiComboBox(Rectangle bounds, const char *text, int *active)`.
 #[main_thread]
 pub fn combo_box(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
+    items(text)
     return native::GuiComboBox(rectangle_to_c(bounds), text, active)
 }
 
@@ -476,6 +550,13 @@ pub fn combo_box(bounds: rl::Rectangle, text: &cstr, active: &mut i32) -> i32 {
 /// The library's `GuiDropdownBox`: `int GuiDropdownBox(Rectangle bounds, const char *text, int *active, bool editMode)`.
 #[main_thread]
 pub fn dropdown_box(bounds: rl::Rectangle, text: &cstr, active: &mut i32, edit_mode: bool) -> i32 {
+    // `items[*active]`, unchecked.
+    let n = items(text)
+    if active < 0 {
+        active = 0
+    } else if active >= n {
+        active = n - 1
+    }
     return native::GuiDropdownBox(rectangle_to_c(bounds), text, active, edit_mode)
 }
 
@@ -582,6 +663,7 @@ pub fn list_view(
     scroll_index: &mut i32,
     active: &mut i32
 ) -> i32 {
+    items(text)
     return native::GuiListView(rectangle_to_c(bounds), text, scroll_index, active)
 }
 
@@ -606,6 +688,7 @@ pub fn list_view_ex(
 /// The library's `GuiTabBar`: `int GuiTabBar(Rectangle bounds, const char *text, int *hscroll, int *active)`.
 #[main_thread]
 pub fn tab_bar(bounds: rl::Rectangle, text: &cstr, hscroll: &mut i32, active: &mut i32) -> i32 {
+    items(text)
     return native::GuiTabBar(rectangle_to_c(bounds), text, hscroll, active)
 }
 
@@ -636,6 +719,7 @@ pub fn message_box(
     btn_text: &cstr,
     btn_active: &mut i32
 ) -> i32 {
+    items(btn_text)
     return native::GuiMessageBox(rectangle_to_c(bounds), title, message, btn_text, btn_active)
 }
 
@@ -655,6 +739,7 @@ pub fn text_input_box(
     btn_active: &mut i32,
     secret_view_active: &mut bool
 ) -> i32 {
+    items(btn_text)
     text[text.len - 1] = 0
     return native::GuiTextInputBox(rectangle_to_c(bounds), title, message, text, btn_text, btn_active, secret_view_active)
 }
@@ -684,6 +769,10 @@ pub fn color_bar_hue(bounds: rl::Rectangle, text: &cstr, value: &mut f32) -> i32
 /// A copy: raygui writes the text into one buffer of its own, which its next call overwrites.
 #[main_thread]
 pub fn icon_text(icon_id: i32, text: &cstr) -> String {
+    // `#000#` and the text are copied into 1024 bytes, which end in a 0 only if it fits.
+    if (text as &str).byte_len > 1018 {
+        panic!("raygui puts an icon before 1018 bytes of text at most")
+    }
     let copied = native::GuiIconText(icon_id, text)
     // raygui's own buffer, NUL-terminated, which nothing writes before the copy is made.
     unsafe {
