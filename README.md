@@ -7,12 +7,12 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.0" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.0" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.1" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.1" }
 std = { open = true }
 ```
 
-0.3.0 needs `dz` built from Dazzle's `master` of 2026-12-15 or later, which has `static_slice`
+0.3.1 needs `dz` built from Dazzle's `master` of 2026-12-15 or later, which has `static_slice`
 and passes raygui's `char **` entries to C cast, where the 0.4.1 release passes them uncast,
 which GCC refuses. On 0.4.1, use 0.2.0.
 
@@ -22,23 +22,80 @@ fn main() {
     defer rl::close_window()
     rl::set_target_fps(60)
 
+    gui::set_default_style(.TEXT_SIZE, 20)
     let mut clicks = 0
     let mut loud = false
     let mut volume: f32 = 0.5
+    let save = gui::icon_text(.FILE_SAVE, "Save")
     while !rl::window_should_close() {
         rl::begin_drawing()
-        rl::clear_background(rl::RAYWHITE)
-        if gui::button(rl::Rectangle{ x: 20, y: 20, width: 120, height: 30 }, "Press") != 0 {
+        rl::clear_background(.RAYWHITE)
+        if gui::button(rl::Rectangle{ x: 20, y: 20, width: 120, height: 30 }, save.as_cstr()) == .PRESSED {
             clicks += 1
         }
         gui::check_box(rl::Rectangle{ x: 20, y: 70, width: 20, height: 20 }, "Loud", &mut loud)
         gui::slider_bar(rl::Rectangle{ x: 80, y: 110, width: 200, height: 20 }, "Volume", "", &mut volume, 0, 1)
         let said = format!("{} clicks", clicks)
-        rl::draw_text(said.as_cstr(), 160, 26, 20, rl::DARKGRAY)
+        rl::draw_text(said.as_cstr(), 160, 26, 20, .DARKGRAY)
         rl::end_drawing()
     }
 }
 ```
+
+## What 0.3.1 changed
+
+raygui's enums are this binding's own, so each has `name()`, `from_value` and `variants()`
+(Dazzle's spec §7.4), and the module exports nothing of raygui's header: `gui::` is only
+what this binding declares.
+
+- **The enums drop raygui's `Gui`**, which `gui::` says, and **each variant the prefix every
+  variant of its enum shares**: `gui::State::DISABLED` was `GuiState::STATE_DISABLED`, and
+  `gui::TextAlignment::CENTER` was `TEXT_ALIGN_CENTER`. They are `Result`, `State`,
+  `TextAlignment`, `TextAlignmentVertical`, `TextWrapMode`, `Control`, `ControlProperty`,
+  `DefaultProperty`, a `…Property` for each control that has its own (`ToggleProperty`,
+  `SliderProperty`, `ProgressBarProperty`, `ScrollBarProperty`, `CheckBoxProperty`,
+  `ComboBoxProperty`, `DropdownBoxProperty`, `TextBoxProperty`, `ValueBoxProperty`,
+  `TabBarProperty`, `ListViewProperty`, `ColorPickerProperty`), and `Icon`, raygui's
+  `GuiIconName`. Three names are written by hand: `Icon::ONE_UP` (`ICON_1UP`, as a name
+  cannot start with a digit), and the lone variants `CheckBoxProperty::PADDING`
+  (`CHECK_PADDING`) and `TextBoxProperty::READONLY` (`TEXT_READONLY`). Where the enum is
+  wanted, a variant is written `.DISABLED`.
+- **A style's property is an enum, for the control that has it**, so every call is one raygui
+  can make, and none is checked at run time any more. `set_style(control, property, value)`
+  and `get_style` take the properties every control has; each control's own have a pair of
+  their own, the control fixed: `set_default_style`, `set_toggle_style`, `set_slider_style`,
+  `set_progress_bar_style`, `set_scroll_bar_style`, `set_check_box_style`,
+  `set_combo_box_style`, `set_dropdown_box_style`, `set_text_box_style`,
+  `set_value_box_style`, `set_tab_bar_style`, `set_list_view_style` and
+  `set_color_picker_style`, each with its `get_…`. A property whose value is an enum is set
+  and read as it: `set_text_alignment(control, …)`, `set_text_alignment_vertical` and
+  `set_text_wrap_mode`, with their getters.
+
+  ```dz
+  gui::set_style(.BUTTON, .BORDER_WIDTH, 3)
+  gui::set_default_style(.TEXT_SIZE, 20)
+  gui::set_toggle_style(.PADDING, 8)
+  gui::set_list_view_style(.SCROLLBAR_SIDE, gui::SCROLLBAR_LEFT_SIDE)
+  gui::set_text_alignment(.LABEL, .CENTER)
+  gui::set_text_wrap_mode(.WORD)
+  if gui::get_text_alignment(.LABEL) == .CENTER { … }
+  ```
+- **An icon is an `Icon`**: `draw_icon(.HEART, x, y, 2, .RED)` and
+  `icon_text(.FILE_SAVE, "Save")`. A loaded icon set's slots that no `Icon` names are
+  `draw_icon_id(300, …)`, which panics on a slot past raygui's 512, and
+  `icon_text_id(300, "Mine")`.
+- **Every control returns a `Result`**, since raygui 5.0's controls return nothing else:
+  `.NONE`, `.PRESSED` (a button, a box clicked into or out of, a message box's button),
+  `.CHANGED` (a value, a check box, an active item), or `.TAB_CLOSE` (a tab bar).
+
+  ```dz
+  if gui::button(bounds, "Save") == .PRESSED { … }
+  if gui::check_box(bounds, "Loud", &mut loud) == .CHANGED { … }
+  ```
+- **raygui's version is `gui::RAYGUI_VERSION`**, and its parts `RAYGUI_VERSION_MAJOR`,
+  `_MINOR` and `_PATCH`, written here with raygui's values. `GUI_BUTTON_DOWN` and the other
+  input macros are gone: they let a C build replace raygui's input, and are nothing a program
+  calls.
 
 raygui is one header. `dz build` fetches it, and this module, at the commits your project's
 `dazzle.lock` pins, and compiles it once against the raylib the raylib binding builds (its
@@ -60,14 +117,12 @@ person has reviewed since, against raygui 5.0's source:
 - **`set_tooltip` takes text that lives as long as the program**, a literal: raygui keeps
   the pointer and draws it with the controls after it.
 - **raygui's enums are parameter types where one holds every value raygui takes**:
-  `gui::set_state(.STATE_DISABLED)`, `gui::set_style(.DEFAULT, gui::TEXT_SIZE, 20)`. A style's
-  property is a number of one of thirteen enums, by control, and an icon any of 512 slots, so
-  those stay numbers, with raygui's names for them: `gui::TEXT_SIZE`, `gui::ICON_FILE_SAVE`.
+  `gui::set_state(.DISABLED)`, `gui::set_style(.DEFAULT, .TEXT_PADDING, 4)`,
+  `gui::draw_icon(.HEART, …)`, as above.
 - **`icon_text` returns a copy**, since raygui writes it into one buffer its next call
   overwrites.
 - **What raygui indexes and does not check, this binding checks**, and panics on what would
-  reach past it: a style's property for its control (`set_style`, `get_style`), an icon
-  (`draw_icon`), a grid's
+  reach past it: an icon's slot (`draw_icon_id`), a grid's
   subdivisions, the item a dropdown or a toggle slider shows (kept among its items), and
   text raygui copies into a buffer of its own: a control's items, `"One;Two"`, under 1024
   bytes, each of a toggle group's under 256, and `icon_text`'s under 1019.

@@ -1,0 +1,295 @@
+// raygui's style: what each control is drawn with, a number for each of its properties.
+// raygui keeps 24 for each of its 16 controls, the 16 every control has and 8 of its own,
+// and indexes them with what it is given unchecked; an enum here holds only properties it
+// has, for the control it is read from, so every call is one raygui can make.
+
+/// Set one of the properties every control has, for `control`. Those of `.DEFAULT` are
+/// every control's: setting one sets it for each of them, which may then have its own.
+///
+/// The library's `GuiSetStyle`: `void GuiSetStyle(int control, int property, int value)`.
+#[main_thread]
+pub fn set_style(control: Control, property: ControlProperty, value: i32) {
+    native::GuiSetStyle(control as i32, property as i32, value)
+}
+
+/// Get one of the properties every control has, for `control`
+///
+/// The library's `GuiGetStyle`: `int GuiGetStyle(int control, int property)`.
+#[main_thread]
+pub fn get_style(control: Control, property: ControlProperty) -> i32 {
+    return native::GuiGetStyle(control as i32, property as i32)
+}
+
+/// Set one of the properties raygui reads from `.DEFAULT` alone, for every control: the
+/// text's size and spacing, the line and background colors, and how text is laid out.
+///
+/// The library's `GuiSetStyle(DEFAULT, property, value)`.
+#[main_thread]
+pub fn set_default_style(property: DefaultProperty, value: i32) {
+    native::GuiSetStyle(Control::DEFAULT as i32, property as i32, value)
+}
+
+/// Get one of the properties raygui reads from `.DEFAULT` alone
+///
+/// The library's `GuiGetStyle(DEFAULT, property)`.
+#[main_thread]
+pub fn get_default_style(property: DefaultProperty) -> i32 {
+    return native::GuiGetStyle(Control::DEFAULT as i32, property as i32)
+}
+
+/// Set one of `TOGGLE`'s own properties, which raygui reads for toggles and toggle groups
+///
+/// The library's `GuiSetStyle(TOGGLE, property, value)`.
+#[main_thread]
+pub fn set_toggle_style(property: ToggleProperty, value: i32) {
+    native::GuiSetStyle(Control::TOGGLE as i32, property as i32, value)
+}
+
+/// Get one of `TOGGLE`'s own properties
+///
+/// The library's `GuiGetStyle(TOGGLE, property)`.
+#[main_thread]
+pub fn get_toggle_style(property: ToggleProperty) -> i32 {
+    return native::GuiGetStyle(Control::TOGGLE as i32, property as i32)
+}
+
+/// Set one of `SLIDER`'s own properties, which raygui reads for sliders, slider bars and toggle sliders
+///
+/// The library's `GuiSetStyle(SLIDER, property, value)`.
+#[main_thread]
+pub fn set_slider_style(property: SliderProperty, value: i32) {
+    native::GuiSetStyle(Control::SLIDER as i32, property as i32, value)
+}
+
+/// Get one of `SLIDER`'s own properties
+///
+/// The library's `GuiGetStyle(SLIDER, property)`.
+#[main_thread]
+pub fn get_slider_style(property: SliderProperty) -> i32 {
+    return native::GuiGetStyle(Control::SLIDER as i32, property as i32)
+}
+
+/// Set one of `PROGRESSBAR`'s own properties, which raygui reads for progress bars
+///
+/// The library's `GuiSetStyle(PROGRESSBAR, property, value)`.
+#[main_thread]
+pub fn set_progress_bar_style(property: ProgressBarProperty, value: i32) {
+    native::GuiSetStyle(Control::PROGRESSBAR as i32, property as i32, value)
+}
+
+/// Get one of `PROGRESSBAR`'s own properties
+///
+/// The library's `GuiGetStyle(PROGRESSBAR, property)`.
+#[main_thread]
+pub fn get_progress_bar_style(property: ProgressBarProperty) -> i32 {
+    return native::GuiGetStyle(Control::PROGRESSBAR as i32, property as i32)
+}
+
+/// Set one of `SCROLLBAR`'s own properties, which raygui reads for the scroll bars of scroll panels and list views
+///
+/// The library's `GuiSetStyle(SCROLLBAR, property, value)`.
+#[main_thread]
+pub fn set_scroll_bar_style(property: ScrollBarProperty, value: i32) {
+    native::GuiSetStyle(Control::SCROLLBAR as i32, property as i32, value)
+}
+
+/// Get one of `SCROLLBAR`'s own properties
+///
+/// The library's `GuiGetStyle(SCROLLBAR, property)`.
+#[main_thread]
+pub fn get_scroll_bar_style(property: ScrollBarProperty) -> i32 {
+    return native::GuiGetStyle(Control::SCROLLBAR as i32, property as i32)
+}
+
+/// Set one of `CHECKBOX`'s own properties, which raygui reads for check boxes
+///
+/// The library's `GuiSetStyle(CHECKBOX, property, value)`.
+#[main_thread]
+pub fn set_check_box_style(property: CheckBoxProperty, value: i32) {
+    native::GuiSetStyle(Control::CHECKBOX as i32, property as i32, value)
+}
+
+/// Get one of `CHECKBOX`'s own properties
+///
+/// The library's `GuiGetStyle(CHECKBOX, property)`.
+#[main_thread]
+pub fn get_check_box_style(property: CheckBoxProperty) -> i32 {
+    return native::GuiGetStyle(Control::CHECKBOX as i32, property as i32)
+}
+
+/// Set one of `COMBOBOX`'s own properties, which raygui reads for combo boxes
+///
+/// The library's `GuiSetStyle(COMBOBOX, property, value)`.
+#[main_thread]
+pub fn set_combo_box_style(property: ComboBoxProperty, value: i32) {
+    native::GuiSetStyle(Control::COMBOBOX as i32, property as i32, value)
+}
+
+/// Get one of `COMBOBOX`'s own properties
+///
+/// The library's `GuiGetStyle(COMBOBOX, property)`.
+#[main_thread]
+pub fn get_combo_box_style(property: ComboBoxProperty) -> i32 {
+    return native::GuiGetStyle(Control::COMBOBOX as i32, property as i32)
+}
+
+/// Set one of `DROPDOWNBOX`'s own properties, which raygui reads for dropdown boxes
+///
+/// The library's `GuiSetStyle(DROPDOWNBOX, property, value)`.
+#[main_thread]
+pub fn set_dropdown_box_style(property: DropdownBoxProperty, value: i32) {
+    native::GuiSetStyle(Control::DROPDOWNBOX as i32, property as i32, value)
+}
+
+/// Get one of `DROPDOWNBOX`'s own properties
+///
+/// The library's `GuiGetStyle(DROPDOWNBOX, property)`.
+#[main_thread]
+pub fn get_dropdown_box_style(property: DropdownBoxProperty) -> i32 {
+    return native::GuiGetStyle(Control::DROPDOWNBOX as i32, property as i32)
+}
+
+/// Set one of `TEXTBOX`'s own properties, which raygui reads for text boxes
+///
+/// The library's `GuiSetStyle(TEXTBOX, property, value)`.
+#[main_thread]
+pub fn set_text_box_style(property: TextBoxProperty, value: i32) {
+    native::GuiSetStyle(Control::TEXTBOX as i32, property as i32, value)
+}
+
+/// Get one of `TEXTBOX`'s own properties
+///
+/// The library's `GuiGetStyle(TEXTBOX, property)`.
+#[main_thread]
+pub fn get_text_box_style(property: TextBoxProperty) -> i32 {
+    return native::GuiGetStyle(Control::TEXTBOX as i32, property as i32)
+}
+
+/// Set one of `VALUEBOX`'s own properties, which raygui reads for value boxes and spinners
+///
+/// The library's `GuiSetStyle(VALUEBOX, property, value)`.
+#[main_thread]
+pub fn set_value_box_style(property: ValueBoxProperty, value: i32) {
+    native::GuiSetStyle(Control::VALUEBOX as i32, property as i32, value)
+}
+
+/// Get one of `VALUEBOX`'s own properties
+///
+/// The library's `GuiGetStyle(VALUEBOX, property)`.
+#[main_thread]
+pub fn get_value_box_style(property: ValueBoxProperty) -> i32 {
+    return native::GuiGetStyle(Control::VALUEBOX as i32, property as i32)
+}
+
+/// Set one of `TABBAR`'s own properties, which raygui reads for tab bars
+///
+/// The library's `GuiSetStyle(TABBAR, property, value)`.
+#[main_thread]
+pub fn set_tab_bar_style(property: TabBarProperty, value: i32) {
+    native::GuiSetStyle(Control::TABBAR as i32, property as i32, value)
+}
+
+/// Get one of `TABBAR`'s own properties
+///
+/// The library's `GuiGetStyle(TABBAR, property)`.
+#[main_thread]
+pub fn get_tab_bar_style(property: TabBarProperty) -> i32 {
+    return native::GuiGetStyle(Control::TABBAR as i32, property as i32)
+}
+
+/// Set one of `LISTVIEW`'s own properties, which raygui reads for list views and scroll panels
+///
+/// The library's `GuiSetStyle(LISTVIEW, property, value)`.
+#[main_thread]
+pub fn set_list_view_style(property: ListViewProperty, value: i32) {
+    native::GuiSetStyle(Control::LISTVIEW as i32, property as i32, value)
+}
+
+/// Get one of `LISTVIEW`'s own properties
+///
+/// The library's `GuiGetStyle(LISTVIEW, property)`.
+#[main_thread]
+pub fn get_list_view_style(property: ListViewProperty) -> i32 {
+    return native::GuiGetStyle(Control::LISTVIEW as i32, property as i32)
+}
+
+/// Set one of `COLORPICKER`'s own properties, which raygui reads for color pickers, color panels and color bars
+///
+/// The library's `GuiSetStyle(COLORPICKER, property, value)`.
+#[main_thread]
+pub fn set_color_picker_style(property: ColorPickerProperty, value: i32) {
+    native::GuiSetStyle(Control::COLORPICKER as i32, property as i32, value)
+}
+
+/// Get one of `COLORPICKER`'s own properties
+///
+/// The library's `GuiGetStyle(COLORPICKER, property)`.
+#[main_thread]
+pub fn get_color_picker_style(property: ColorPickerProperty) -> i32 {
+    return native::GuiGetStyle(Control::COLORPICKER as i32, property as i32)
+}
+
+/// Set where `control`'s text sits across it, its `TEXT_ALIGNMENT`; `.DEFAULT`'s sets it for
+/// every control
+///
+/// The library's `GuiSetStyle(control, TEXT_ALIGNMENT, alignment)`.
+#[main_thread]
+pub fn set_text_alignment(control: Control, alignment: TextAlignment) {
+    native::GuiSetStyle(control as i32, ControlProperty::TEXT_ALIGNMENT as i32, alignment as i32)
+}
+
+/// Where `control`'s text sits across it. A number no alignment has, which `set_style` or a
+/// style file may have set, is `.LEFT`, where raygui draws it.
+///
+/// The library's `GuiGetStyle(control, TEXT_ALIGNMENT)`.
+#[main_thread]
+pub fn get_text_alignment(control: Control) -> TextAlignment {
+    let n = native::GuiGetStyle(control as i32, ControlProperty::TEXT_ALIGNMENT as i32)
+    return TextAlignment::from_value(n as i64) or .LEFT
+}
+
+/// Set where text sits up and down inside its bounds, for every control: raygui reads it from
+/// `.DEFAULT` alone
+///
+/// The library's `GuiSetStyle(DEFAULT, TEXT_ALIGNMENT_VERTICAL, alignment)`.
+#[main_thread]
+pub fn set_text_alignment_vertical(alignment: TextAlignmentVertical) {
+    native::GuiSetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_ALIGNMENT_VERTICAL as i32, alignment as i32)
+}
+
+/// Where text sits up and down inside its bounds. A number no alignment has is `.TOP`, where
+/// raygui draws it.
+///
+/// The library's `GuiGetStyle(DEFAULT, TEXT_ALIGNMENT_VERTICAL)`.
+#[main_thread]
+pub fn get_text_alignment_vertical() -> TextAlignmentVertical {
+    let n = native::GuiGetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_ALIGNMENT_VERTICAL as i32)
+    return TextAlignmentVertical::from_value(n as i64) or .TOP
+}
+
+/// Set how text of several lines wraps, for every control: raygui reads it from `.DEFAULT`
+/// alone, and edits text in a text box only while it is `.NONE`
+///
+/// The library's `GuiSetStyle(DEFAULT, TEXT_WRAP_MODE, mode)`.
+#[main_thread]
+pub fn set_text_wrap_mode(mode: TextWrapMode) {
+    native::GuiSetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_WRAP_MODE as i32, mode as i32)
+}
+
+/// How text of several lines wraps. A number no mode has is `.NONE`, which raygui draws it
+/// as.
+///
+/// The library's `GuiGetStyle(DEFAULT, TEXT_WRAP_MODE)`.
+#[main_thread]
+pub fn get_text_wrap_mode() -> TextWrapMode {
+    let n = native::GuiGetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_WRAP_MODE as i32)
+    return TextWrapMode::from_value(n as i64) or .NONE
+}
+
+/// `ListViewProperty::SCROLLBAR_SIDE`'s value for a scroll bar on the left of a list view or
+/// scroll panel: raygui's `SCROLLBAR_LEFT_SIDE`.
+pub const SCROLLBAR_LEFT_SIDE: i32 = 0
+
+/// `ListViewProperty::SCROLLBAR_SIDE`'s value for a scroll bar on the right, raygui's
+/// default: `SCROLLBAR_RIGHT_SIDE`.
+pub const SCROLLBAR_RIGHT_SIDE: i32 = 1

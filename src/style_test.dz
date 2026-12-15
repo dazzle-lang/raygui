@@ -1,0 +1,90 @@
+// The style functions of `style.dz` and the icon texts, which need no window: `dz test`.
+// raygui loads its default style the first time a style is read or set, which reaches for a
+// font only while a window has one.
+
+#[test]
+fn every_control_s_properties_are_set_and_read() {
+    load_style_default()
+    set_style(.BUTTON, .BORDER_WIDTH, 5)
+    assert(get_style(.BUTTON, .BORDER_WIDTH) == 5)
+    assert(native::GuiGetStyle(native::BUTTON, native::BORDER_WIDTH) == 5)
+    // `.DEFAULT`'s are every control's.
+    set_style(.DEFAULT, .TEXT_PADDING, 9)
+    for &c in Control::variants() {
+        assert(get_style(c, .TEXT_PADDING) == 9)
+    }
+    set_default_style(.TEXT_SIZE, 20)
+    assert(get_default_style(.TEXT_SIZE) == 20)
+    assert(native::GuiGetStyle(native::DEFAULT, native::TEXT_SIZE) == 20)
+    load_style_default()
+}
+
+#[test]
+fn each_control_s_own_properties_are_its_own() {
+    load_style_default()
+    // Each is set on the control raygui reads it from, under raygui's own names.
+    set_toggle_style(.PADDING, 11)
+    assert(get_toggle_style(.PADDING) == 11 && native::GuiGetStyle(native::TOGGLE, native::GROUP_PADDING) == 11)
+    set_slider_style(.WIDTH, 12)
+    assert(get_slider_style(.WIDTH) == 12 && native::GuiGetStyle(native::SLIDER, native::SLIDER_WIDTH) == 12)
+    set_progress_bar_style(.SIDE, 1)
+    assert(get_progress_bar_style(.SIDE) == 1 && native::GuiGetStyle(native::PROGRESSBAR, native::PROGRESS_SIDE) == 1)
+    set_scroll_bar_style(.SPEED, 13)
+    assert(get_scroll_bar_style(.SPEED) == 13 && native::GuiGetStyle(native::SCROLLBAR, native::SCROLL_SPEED) == 13)
+    set_check_box_style(.PADDING, 14)
+    assert(get_check_box_style(.PADDING) == 14 && native::GuiGetStyle(native::CHECKBOX, native::CHECK_PADDING) == 14)
+    set_combo_box_style(.BUTTON_SPACING, 15)
+    assert(get_combo_box_style(.BUTTON_SPACING) == 15 && native::GuiGetStyle(native::COMBOBOX, native::COMBO_BUTTON_SPACING) == 15)
+    set_dropdown_box_style(.ROLL_UP, 1)
+    assert(get_dropdown_box_style(.ROLL_UP) == 1 && native::GuiGetStyle(native::DROPDOWNBOX, native::DROPDOWN_ROLL_UP) == 1)
+    set_text_box_style(.READONLY, 1)
+    assert(get_text_box_style(.READONLY) == 1 && native::GuiGetStyle(native::TEXTBOX, native::TEXT_READONLY) == 1)
+    set_value_box_style(.BUTTON_WIDTH, 16)
+    assert(get_value_box_style(.BUTTON_WIDTH) == 16 && native::GuiGetStyle(native::VALUEBOX, native::SPINNER_BUTTON_WIDTH) == 16)
+    set_tab_bar_style(.ITEMS_WIDTH, 17)
+    assert(get_tab_bar_style(.ITEMS_WIDTH) == 17 && native::GuiGetStyle(native::TABBAR, native::TAB_ITEMS_WIDTH) == 17)
+    set_list_view_style(.SCROLLBAR_SIDE, SCROLLBAR_LEFT_SIDE)
+    assert(get_list_view_style(.SCROLLBAR_SIDE) == 0 && native::GuiGetStyle(native::LISTVIEW, native::SCROLLBAR_SIDE) == 0)
+    set_color_picker_style(.HUEBAR_WIDTH, 18)
+    assert(get_color_picker_style(.HUEBAR_WIDTH) == 18 && native::GuiGetStyle(native::COLORPICKER, native::HUEBAR_WIDTH) == 18)
+    // Another control's property of the same number is left as it was.
+    assert(native::GuiGetStyle(native::BUTTON, native::GROUP_PADDING) == 0)
+    load_style_default()
+}
+
+#[test]
+fn text_layout_is_set_and_read_as_its_enum() {
+    load_style_default()
+    set_text_alignment(.LABEL, .RIGHT)
+    assert(get_text_alignment(.LABEL) == .RIGHT)
+    assert(native::GuiGetStyle(native::LABEL, native::TEXT_ALIGNMENT) == native::TEXT_ALIGN_RIGHT as i32)
+    set_text_alignment(.DEFAULT, .CENTER)
+    assert(get_text_alignment(.BUTTON) == .CENTER && get_text_alignment(.LABEL) == .CENTER)
+    // A number no alignment has, set as a number, is read as raygui draws it.
+    set_style(.LABEL, .TEXT_ALIGNMENT, 9)
+    assert(get_text_alignment(.LABEL) == .LEFT)
+    set_text_alignment_vertical(.BOTTOM)
+    assert(get_text_alignment_vertical() == .BOTTOM && get_default_style(.TEXT_ALIGNMENT_VERTICAL) == 2)
+    set_text_wrap_mode(.WORD)
+    assert(get_text_wrap_mode() == .WORD && get_default_style(.TEXT_WRAP_MODE) == 2)
+    set_default_style(.TEXT_WRAP_MODE, -1)
+    assert(get_text_wrap_mode() == .NONE)
+    load_style_default()
+    assert(get_text_alignment_vertical() == .MIDDLE && get_text_wrap_mode() == .NONE)
+}
+
+#[test]
+fn the_constants_are_raygui_s() {
+    assert(SCROLLBAR_LEFT_SIDE == native::SCROLLBAR_LEFT_SIDE && SCROLLBAR_RIGHT_SIDE == native::SCROLLBAR_RIGHT_SIDE)
+    assert(RAYGUI_VERSION_MAJOR == native::RAYGUI_VERSION_MAJOR)
+    assert(RAYGUI_VERSION_MINOR == native::RAYGUI_VERSION_MINOR)
+    assert(RAYGUI_VERSION_PATCH == native::RAYGUI_VERSION_PATCH)
+    assert(RAYGUI_VERSION == "5.0")
+}
+
+#[test]
+fn icon_text_names_the_icon() {
+    assert(icon_text(.FILE_SAVE, "Save").as_str() == "#006#Save")
+    assert(icon_text(.ONE_UP, "").as_str() == "#148#")
+    assert(icon_text_id(300, "Mine").as_str() == "#300#Mine")
+}

@@ -1,0 +1,523 @@
+// raygui's enums, as raygui 5.0's `raygui.h` declares them, written from it: each is the
+// binding's own, so it has `name`, `from_value` and `variants`, and a parameter that takes
+// one takes `.CENTER`. Their names drop raygui's `Gui`, which `gui::` says, and each
+// variant the prefix every variant of its enum shares: `gui::TextAlignment::CENTER` is
+// `TEXT_ALIGN_CENTER`. `enums_test.dz` holds every value to raygui's.
+
+/// What a control did this frame: raygui's `GuiResult`, which every control returns.
+pub enum Result : i32 {
+    /// Nothing happened
+    NONE = 0
+    /// Pressed, or clicked
+    PRESSED = 1
+    /// Its value changed
+    CHANGED = 2
+    /// A tab bar's tab was asked to close, by its close button or the middle button
+    TAB_CLOSE = 4
+}
+
+/// A control's state: raygui's `GuiState`, set for every control by `set_state`.
+pub enum State : i32 {
+    NORMAL = 0
+    FOCUSED = 1
+    PRESSED = 2
+    DISABLED = 3
+}
+
+/// Where a control's text sits across it: raygui's `GuiTextAlignment`, set by `set_text_alignment`.
+pub enum TextAlignment : i32 {
+    LEFT = 0
+    CENTER = 1
+    RIGHT = 2
+}
+
+/// Where text sits up and down inside its bounds: raygui's `GuiTextAlignmentVertical`, set by
+/// `set_text_alignment_vertical`.
+pub enum TextAlignmentVertical : i32 {
+    TOP = 0
+    MIDDLE = 1
+    BOTTOM = 2
+}
+
+/// How text of several lines wraps: raygui's `GuiTextWrapMode`, set by `set_text_wrap_mode`.
+pub enum TextWrapMode : i32 {
+    NONE = 0
+    CHAR = 1
+    WORD = 2
+}
+
+/// The controls a style is kept for: raygui's `GuiControl`. `DEFAULT`'s properties are every
+/// control's.
+pub enum Control : i32 {
+    DEFAULT = 0
+    /// Also for label buttons
+    LABEL = 1
+    BUTTON = 2
+    /// Also for toggle groups
+    TOGGLE = 3
+    /// Also for slider bars and toggle sliders
+    SLIDER = 4
+    PROGRESSBAR = 5
+    CHECKBOX = 6
+    COMBOBOX = 7
+    DROPDOWNBOX = 8
+    /// Also for text boxes of several lines
+    TEXTBOX = 9
+    VALUEBOX = 10
+    TABBAR = 11
+    LISTVIEW = 12
+    COLORPICKER = 13
+    SCROLLBAR = 14
+    STATUSBAR = 15
+}
+
+/// The style properties every control has: raygui's `GuiControlProperty`, set by `set_style`.
+/// `DEFAULT` sets them for every control, and each control may then have its own.
+pub enum ControlProperty : i32 {
+    /// Control border color in the `NORMAL` state
+    BORDER_COLOR_NORMAL = 0
+    /// Control base color in the `NORMAL` state
+    BASE_COLOR_NORMAL = 1
+    /// Control text color in the `NORMAL` state
+    TEXT_COLOR_NORMAL = 2
+    /// Control border color in the `FOCUSED` state
+    BORDER_COLOR_FOCUSED = 3
+    /// Control base color in the `FOCUSED` state
+    BASE_COLOR_FOCUSED = 4
+    /// Control text color in the `FOCUSED` state
+    TEXT_COLOR_FOCUSED = 5
+    /// Control border color in the `PRESSED` state
+    BORDER_COLOR_PRESSED = 6
+    /// Control base color in the `PRESSED` state
+    BASE_COLOR_PRESSED = 7
+    /// Control text color in the `PRESSED` state
+    TEXT_COLOR_PRESSED = 8
+    /// Control border color in the `DISABLED` state
+    BORDER_COLOR_DISABLED = 9
+    /// Control base color in the `DISABLED` state
+    BASE_COLOR_DISABLED = 10
+    /// Control text color in the `DISABLED` state
+    TEXT_COLOR_DISABLED = 11
+    /// Control border size, 0 for no border
+    BORDER_WIDTH = 12
+    /// Control text padding, not considering border
+    TEXT_PADDING = 13
+    /// Control text horizontal alignment inside control text bound (after border and padding): a `TextAlignment`, set by `set_text_alignment`
+    TEXT_ALIGNMENT = 14
+    /// Not used yet...
+    BASEPROP16 = 15
+}
+
+/// The style properties raygui reads from `DEFAULT` alone, for every control: raygui's
+/// `GuiDefaultProperty`, set by `set_default_style`.
+pub enum DefaultProperty : i32 {
+    /// Text size (glyphs max height)
+    TEXT_SIZE = 16
+    /// Text spacing between glyphs
+    TEXT_SPACING = 17
+    /// Line control color
+    LINE_COLOR = 18
+    /// Background color
+    BACKGROUND_COLOR = 19
+    /// Text spacing between lines
+    TEXT_LINE_SPACING = 20
+    /// Text vertical alignment inside text bounds (after border and padding): a `TextAlignmentVertical`, set by `set_text_alignment_vertical`
+    TEXT_ALIGNMENT_VERTICAL = 21
+    /// Text wrap-mode inside text bounds: a `TextWrapMode`, set by `set_text_wrap_mode`
+    TEXT_WRAP_MODE = 22
+    /// Not used yet...
+    EXTPROP08 = 23
+}
+
+/// A toggle's and a toggle group's own style properties: raygui's `GuiToggleProperty`, set by
+/// `set_toggle_style`.
+pub enum ToggleProperty : i32 {
+    /// ToggleGroup separation between toggles
+    PADDING = 16
+    /// ToggleGroup bounds width considers all items: 0-Width per item, 1-Full width
+    WIDTH_FULL = 17
+}
+
+/// A slider's, slider bar's and toggle slider's own style properties: raygui's
+/// `GuiSliderProperty`, set by `set_slider_style`.
+pub enum SliderProperty : i32 {
+    /// Slider size of internal bar
+    WIDTH = 16
+    /// Slider/SliderBar internal bar padding
+    PADDING = 17
+}
+
+/// A progress bar's own style properties: raygui's `GuiProgressBarProperty`, set by
+/// `set_progress_bar_style`.
+pub enum ProgressBarProperty : i32 {
+    /// ProgressBar internal padding
+    PADDING = 16
+    /// ProgressBar increment side: 0-Left->Right, 1-Right->Left
+    SIDE = 17
+}
+
+/// A scroll bar's own style properties, those of a scroll panel's and a list view's bars:
+/// raygui's `GuiScrollBarProperty`, set by `set_scroll_bar_style`.
+pub enum ScrollBarProperty : i32 {
+    /// ScrollBar arrows size
+    ARROWS_SIZE = 16
+    /// ScrollBar arrows visible
+    ARROWS_VISIBLE = 17
+    /// ScrollBar slider internal padding
+    SLIDER_PADDING = 18
+    /// ScrollBar slider size
+    SLIDER_SIZE = 19
+    /// ScrollBar scroll padding from arrows
+    PADDING = 20
+    /// ScrollBar scrolling speed
+    SPEED = 21
+}
+
+/// A check box's own style properties: raygui's `GuiCheckBoxProperty`, set by
+/// `set_check_box_style`.
+pub enum CheckBoxProperty : i32 {
+    /// CheckBox internal check padding
+    PADDING = 16
+}
+
+/// A combo box's own style properties: raygui's `GuiComboBoxProperty`, set by
+/// `set_combo_box_style`.
+pub enum ComboBoxProperty : i32 {
+    /// ComboBox right button width
+    BUTTON_WIDTH = 16
+    /// ComboBox button separation
+    BUTTON_SPACING = 17
+}
+
+/// A dropdown box's own style properties: raygui's `GuiDropdownBoxProperty`, set by
+/// `set_dropdown_box_style`.
+pub enum DropdownBoxProperty : i32 {
+    /// DropdownBox arrow separation from border and items
+    ARROW_PADDING = 16
+    /// DropdownBox items separation
+    ITEMS_SPACING = 17
+    /// DropdownBox arrow hidden
+    ARROW_HIDDEN = 18
+    /// DropdownBox roll up flag: 0-Roll down, 1-Roll up
+    ROLL_UP = 19
+}
+
+/// A text box's own style properties: raygui's `GuiTextBoxProperty`, set by
+/// `set_text_box_style`.
+pub enum TextBoxProperty : i32 {
+    /// TextBox in read-only mode: 0-Text editable, 1-Text read-only
+    READONLY = 16
+}
+
+/// A value box's and a spinner's own style properties: raygui's `GuiValueBoxProperty`, set by
+/// `set_value_box_style`.
+pub enum ValueBoxProperty : i32 {
+    /// Spinner left/right buttons width
+    BUTTON_WIDTH = 16
+    /// Spinner buttons separation
+    BUTTON_SPACING = 17
+}
+
+/// A tab bar's own style properties: raygui's `GuiTabBarProperty`, set by `set_tab_bar_style`.
+pub enum TabBarProperty : i32 {
+    /// TabBar tab items width
+    ITEMS_WIDTH = 16
+    /// TabBar tab close button: 0-Not shown, 1-Shown
+    CLOSE_BUTTON = 17
+    /// TabBar tabs side: 0-Bottom, 1-Top
+    LINE_SIDE = 18
+}
+
+/// A list view's own style properties: raygui's `GuiListViewProperty`, set by
+/// `set_list_view_style`.
+pub enum ListViewProperty : i32 {
+    /// ListView items height
+    ITEMS_HEIGHT = 16
+    /// ListView items separation
+    ITEMS_SPACING = 17
+    /// ListView scrollbar size (usually width)
+    SCROLLBAR_WIDTH = 18
+    /// ListView scrollbar side: 0-Left side, 1-Right Side
+    SCROLLBAR_SIDE = 19
+    /// ListView items border enabled in normal state
+    ITEMS_BORDER_NORMAL = 20
+    /// ListView items border width
+    ITEMS_BORDER_WIDTH = 21
+}
+
+/// A color picker's own style properties: raygui's `GuiColorPickerProperty`, set by
+/// `set_color_picker_style`.
+pub enum ColorPickerProperty : i32 {
+    /// ColorPicker selector square size
+    SELECTOR_SIZE = 16
+    /// ColorPicker right hue bar width
+    HUEBAR_WIDTH = 17
+    /// ColorPicker right hue bar separation from panel
+    HUEBAR_PADDING = 18
+    /// ColorPicker right hue bar selector height
+    HUEBAR_SELECTOR_HEIGHT = 19
+    /// ColorPicker right hue bar selector overflow
+    HUEBAR_SELECTOR_OVERFLOW = 20
+}
+
+/// raygui's named icons, `GuiIconName`: what `draw_icon` and `icon_text` take. raygui keeps
+/// 512 slots, and these name the first 257; `draw_icon_id` and `icon_text_id` take any.
+pub enum Icon : i32 {
+    NONE = 0
+    FOLDER_FILE_OPEN = 1
+    FILE_SAVE_CLASSIC = 2
+    FOLDER_OPEN = 3
+    FOLDER_SAVE = 4
+    FILE_OPEN = 5
+    FILE_SAVE = 6
+    FILE_EXPORT = 7
+    FILE_ADD = 8
+    FILE_DELETE = 9
+    FILETYPE_TEXT = 10
+    FILETYPE_AUDIO = 11
+    FILETYPE_IMAGE = 12
+    FILETYPE_PLAY = 13
+    FILETYPE_VIDEO = 14
+    FILETYPE_INFO = 15
+    FILE_COPY = 16
+    FILE_CUT = 17
+    FILE_PASTE = 18
+    CURSOR_HAND = 19
+    CURSOR_POINTER = 20
+    CURSOR_CLASSIC = 21
+    PENCIL = 22
+    PENCIL_BIG = 23
+    BRUSH_CLASSIC = 24
+    BRUSH_PAINTER = 25
+    WATER_DROP = 26
+    COLOR_PICKER = 27
+    RUBBER = 28
+    COLOR_BUCKET = 29
+    TEXT_T = 30
+    TEXT_A = 31
+    SCALE = 32
+    RESIZE = 33
+    FILTER_POINT = 34
+    FILTER_BILINEAR = 35
+    CROP = 36
+    CROP_ALPHA = 37
+    SQUARE_TOGGLE = 38
+    SYMMETRY = 39
+    SYMMETRY_HORIZONTAL = 40
+    SYMMETRY_VERTICAL = 41
+    LENS = 42
+    LENS_BIG = 43
+    EYE_ON = 44
+    EYE_OFF = 45
+    FILTER_TOP = 46
+    FILTER = 47
+    TARGET_POINT = 48
+    TARGET_SMALL = 49
+    TARGET_BIG = 50
+    TARGET_MOVE = 51
+    CURSOR_MOVE = 52
+    CURSOR_SCALE = 53
+    CURSOR_SCALE_RIGHT = 54
+    CURSOR_SCALE_LEFT = 55
+    UNDO = 56
+    REDO = 57
+    REREDO = 58
+    MUTATE = 59
+    ROTATE = 60
+    REPEAT = 61
+    SHUFFLE = 62
+    EMPTYBOX = 63
+    TARGET = 64
+    TARGET_SMALL_FILL = 65
+    TARGET_BIG_FILL = 66
+    TARGET_MOVE_FILL = 67
+    CURSOR_MOVE_FILL = 68
+    CURSOR_SCALE_FILL = 69
+    CURSOR_SCALE_RIGHT_FILL = 70
+    CURSOR_SCALE_LEFT_FILL = 71
+    UNDO_FILL = 72
+    REDO_FILL = 73
+    REREDO_FILL = 74
+    MUTATE_FILL = 75
+    ROTATE_FILL = 76
+    REPEAT_FILL = 77
+    SHUFFLE_FILL = 78
+    EMPTYBOX_SMALL = 79
+    BOX = 80
+    BOX_TOP = 81
+    BOX_TOP_RIGHT = 82
+    BOX_RIGHT = 83
+    BOX_BOTTOM_RIGHT = 84
+    BOX_BOTTOM = 85
+    BOX_BOTTOM_LEFT = 86
+    BOX_LEFT = 87
+    BOX_TOP_LEFT = 88
+    BOX_CENTER = 89
+    BOX_CIRCLE_MASK = 90
+    POT = 91
+    ALPHA_MULTIPLY = 92
+    ALPHA_CLEAR = 93
+    DITHERING = 94
+    MIPMAPS = 95
+    BOX_GRID = 96
+    GRID = 97
+    BOX_CORNERS_SMALL = 98
+    BOX_CORNERS_BIG = 99
+    FOUR_BOXES = 100
+    GRID_FILL = 101
+    BOX_MULTISIZE = 102
+    ZOOM_SMALL = 103
+    ZOOM_MEDIUM = 104
+    ZOOM_BIG = 105
+    ZOOM_ALL = 106
+    ZOOM_CENTER = 107
+    BOX_DOTS_SMALL = 108
+    BOX_DOTS_BIG = 109
+    BOX_CONCENTRIC = 110
+    BOX_GRID_BIG = 111
+    OK_TICK = 112
+    CROSS = 113
+    ARROW_LEFT = 114
+    ARROW_RIGHT = 115
+    ARROW_DOWN = 116
+    ARROW_UP = 117
+    ARROW_LEFT_FILL = 118
+    ARROW_RIGHT_FILL = 119
+    ARROW_DOWN_FILL = 120
+    ARROW_UP_FILL = 121
+    AUDIO = 122
+    FX = 123
+    WAVE = 124
+    WAVE_SINUS = 125
+    WAVE_SQUARE = 126
+    WAVE_TRIANGULAR = 127
+    CROSS_SMALL = 128
+    PLAYER_PREVIOUS = 129
+    PLAYER_PLAY_BACK = 130
+    PLAYER_PLAY = 131
+    PLAYER_PAUSE = 132
+    PLAYER_STOP = 133
+    PLAYER_NEXT = 134
+    PLAYER_RECORD = 135
+    MAGNET = 136
+    LOCK_CLOSE = 137
+    LOCK_OPEN = 138
+    CLOCK = 139
+    TOOLS = 140
+    GEAR = 141
+    GEAR_BIG = 142
+    BIN = 143
+    HAND_POINTER = 144
+    LASER = 145
+    COIN = 146
+    EXPLOSION = 147
+    ONE_UP = 148
+    PLAYER = 149
+    PLAYER_JUMP = 150
+    KEY = 151
+    DEMON = 152
+    TEXT_POPUP = 153
+    GEAR_EX = 154
+    CRACK = 155
+    CRACK_POINTS = 156
+    STAR = 157
+    DOOR = 158
+    EXIT = 159
+    MODE_2D = 160
+    MODE_3D = 161
+    CUBE = 162
+    CUBE_FACE_TOP = 163
+    CUBE_FACE_LEFT = 164
+    CUBE_FACE_FRONT = 165
+    CUBE_FACE_BOTTOM = 166
+    CUBE_FACE_RIGHT = 167
+    CUBE_FACE_BACK = 168
+    CAMERA = 169
+    SPECIAL = 170
+    LINK_NET = 171
+    LINK_BOXES = 172
+    LINK_MULTI = 173
+    LINK = 174
+    LINK_BROKE = 175
+    TEXT_NOTES = 176
+    NOTEBOOK = 177
+    SUITCASE = 178
+    SUITCASE_ZIP = 179
+    MAILBOX = 180
+    MONITOR = 181
+    PRINTER = 182
+    PHOTO_CAMERA = 183
+    PHOTO_CAMERA_FLASH = 184
+    HOUSE = 185
+    HEART = 186
+    CORNER = 187
+    VERTICAL_BARS = 188
+    VERTICAL_BARS_FILL = 189
+    LIFE_BARS = 190
+    INFO = 191
+    CROSSLINE = 192
+    HELP = 193
+    FILETYPE_ALPHA = 194
+    FILETYPE_HOME = 195
+    LAYERS_VISIBLE = 196
+    LAYERS = 197
+    WINDOW = 198
+    HIDPI = 199
+    FILETYPE_BINARY = 200
+    HEX = 201
+    SHIELD = 202
+    FILE_NEW = 203
+    FOLDER_ADD = 204
+    ALARM = 205
+    CPU = 206
+    ROM = 207
+    STEP_OVER = 208
+    STEP_INTO = 209
+    STEP_OUT = 210
+    RESTART = 211
+    BREAKPOINT_ON = 212
+    BREAKPOINT_OFF = 213
+    BURGER_MENU = 214
+    CASE_SENSITIVE = 215
+    REG_EXP = 216
+    FOLDER = 217
+    FILE = 218
+    SAND_TIMER = 219
+    WARNING = 220
+    HELP_BOX = 221
+    INFO_BOX = 222
+    PRIORITY = 223
+    LAYERS_ISO = 224
+    LAYERS2 = 225
+    MLAYERS = 226
+    MAPS = 227
+    HOT = 228
+    LABEL = 229
+    NAME_ID = 230
+    SLICING = 231
+    MANUAL_CONTROL = 232
+    COLLISION = 233
+    CIRCLE_ADD = 234
+    CIRCLE_ADD_FILL = 235
+    CIRCLE_WARNING = 236
+    CIRCLE_WARNING_FILL = 237
+    BOX_MORE = 238
+    BOX_MORE_FILL = 239
+    BOX_MINUS = 240
+    BOX_MINUS_FILL = 241
+    UNION = 242
+    INTERSECTION = 243
+    DIFFERENCE = 244
+    SPHERE = 245
+    CYLINDER = 246
+    CONE = 247
+    ELLIPSOID = 248
+    CAPSULE = 249
+    FILETYPE_FONT = 250
+    FILETYPE_3D = 251
+    FILETYPE_CODE_XML = 252
+    FILETYPE_CODE_C = 253
+    FILETYPE_CODE_PYTHON = 254
+    FILETYPE_CODE_JS = 255
+    FILETYPE_ICON = 256
+}
