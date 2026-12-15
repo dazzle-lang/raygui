@@ -138,38 +138,40 @@ pub fn set_alpha(alpha: f32) {
 ///
 /// The library's `GuiSetState`: `void GuiSetState(int state)`.
 #[main_thread]
-pub fn set_state(state: i32) {
-    // Every control reads its colors at `property + state*3` (`GuiGetStyle`).
-    if state < 0 || state > 3 {
-        panic!("a raygui state is one of STATE_NORMAL to STATE_DISABLED, 0 to 3")
-    }
-    native::GuiSetState(state)
+pub fn set_state(state: GuiState) {
+    native::GuiSetState(state as i32)
 }
 
 /// Get gui state (global state)
 ///
 /// The library's `GuiGetState`: `int GuiGetState(void)`.
 #[main_thread]
-pub fn get_state() -> i32 {
-    return native::GuiGetState()
+pub fn get_state() -> GuiState {
+    // raygui's state is only ever what `set_state`, `enable` or `disable` made it.
+    return switch native::GuiGetState() {
+        case 1 { GuiState::STATE_FOCUSED }
+        case 2 { GuiState::STATE_PRESSED }
+        case 3 { GuiState::STATE_DISABLED }
+        default { GuiState::STATE_NORMAL }
+    }
 }
 
 /// Set one style property
 ///
 /// The library's `GuiSetStyle`: `void GuiSetStyle(int control, int property, int value)`.
 #[main_thread]
-pub fn set_style(control: i32, property: i32, value: i32) {
-    style_at(control, property)
-    native::GuiSetStyle(control, property, value)
+pub fn set_style(control: GuiControl, property: i32, value: i32) {
+    style_at(control as i32, property)
+    native::GuiSetStyle(control as i32, property, value)
 }
 
 /// Get one style property
 ///
 /// The library's `GuiGetStyle`: `int GuiGetStyle(int control, int property)`.
 #[main_thread]
-pub fn get_style(control: i32, property: i32) -> i32 {
-    style_at(control, property)
-    return native::GuiGetStyle(control, property)
+pub fn get_style(control: GuiControl, property: i32) -> i32 {
+    style_at(control as i32, property)
+    return native::GuiGetStyle(control as i32, property)
 }
 
 /// Load style file over global style variable (.rgs)
@@ -328,7 +330,7 @@ pub fn text_box(bounds: rl::Rectangle, text: &mut []i8, edit_mode: bool) -> i32 
     // less its border and padding, which any text is when that is no wider than 0: it walks
     // past the text's end. Such a box is drawn as one not being edited, as small as any
     // control too small to show.
-    let inner = bounds.width - 2.0 * (native::GuiGetStyle(TEXTBOX, BORDER_WIDTH) + native::GuiGetStyle(TEXTBOX, TEXT_PADDING)) as f32
+    let inner = bounds.width - 2.0 * (native::GuiGetStyle(native::TEXTBOX, BORDER_WIDTH) + native::GuiGetStyle(native::TEXTBOX, TEXT_PADDING)) as f32
     if edit_mode && !(inner > 0.0) {
         return native::GuiTextBox(rectangle_to_c(bounds), text, false)
     }
@@ -495,9 +497,14 @@ pub fn color_panel_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::V
 /// raygui's icons, 16×16 bits each as 8 `u32`, the table its controls draw from: 512 of
 /// them, as `load_icons` always gives raygui. raygui never frees a table, its own nor one
 /// loaded, and never writes one, so this stays as it is after a load: the table before it.
-#[review("a `&[][8]u32` of raygui's table, which it never frees nor writes, is a view of nothing a caller can see (DZ0571): waits on whether `unsafe` may make a `const &[]T` of memory C keeps for good")]
-pub fn icons() -> ^u32 {
-    panic!("`icons` awaits review")
+#[main_thread]
+pub fn icons() -> const &[][8]u32 {
+    // `GuiGetIcons` reads `guiIconsPtr`, which a load on another thread would be writing.
+    // Called outside `unsafe`, which does not count a C call for `#[main_thread]` (T-0694).
+    let table = native::GuiGetIcons()
+    return unsafe {
+        static_slice(table as ^[8]u32, 512)
+    }
 }
 
 /// Load raygui icons file (.rgi) into internal icons data

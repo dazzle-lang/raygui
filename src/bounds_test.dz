@@ -13,3 +13,12 @@ fn items_are_counted_as_raygui_splits_them() {
     }
     assert(items(many.as_cstr()) == 128)
 }
+
+#[test]
+fn the_icons_are_raygui_s_own_table() {
+    let all = icons()
+    assert(all.len == 512)
+    // `ICON_NONE` is blank and `ICON_FOLDER_FILE_OPEN` is the next, as raygui.h writes them.
+    assert(all[0][0] == 0 && all[0][7] == 0)
+    assert(all[1][0] == 0x3ff80000 && all[1][7] == 0x00007ffe)
+}

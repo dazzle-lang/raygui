@@ -7,13 +7,14 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.2.0" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.2.1" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.0" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.0" }
 std = { open = true }
 ```
 
-0.2.1 needs `dz` built from Dazzle's `master` of 2026-12-15 or later: the 0.4.1 release passes
-raygui's `char **` entries to C uncast, which GCC refuses. On 0.4.1, use 0.2.0.
+0.3.0 needs `dz` built from Dazzle's `master` of 2026-12-15 or later, which has `static_slice`
+and passes raygui's `char **` entries to C cast, where the 0.4.1 release passes them uncast,
+which GCC refuses. On 0.4.1, use 0.2.0.
 
 ```dz
 fn main() {
@@ -58,11 +59,15 @@ person has reviewed since, against raygui 5.0's source:
   32 characters and a 0 it writes at most.
 - **`set_tooltip` takes text that lives as long as the program**, a literal: raygui keeps
   the pointer and draws it with the controls after it.
+- **raygui's enums are parameter types where one holds every value raygui takes**:
+  `gui::set_state(.STATE_DISABLED)`, `gui::set_style(.DEFAULT, gui::TEXT_SIZE, 20)`. A style's
+  property is a number of one of thirteen enums, by control, and an icon any of 512 slots, so
+  those stay numbers, with raygui's names for them: `gui::TEXT_SIZE`, `gui::ICON_FILE_SAVE`.
 - **`icon_text` returns a copy**, since raygui writes it into one buffer its next call
   overwrites.
 - **What raygui indexes and does not check, this binding checks**, and panics on what would
-  reach past it: a style's control and property (`set_style`, `get_style`), the state
-  (`set_state`, which every control reads its colors by), an icon (`draw_icon`), a grid's
+  reach past it: a style's property for its control (`set_style`, `get_style`), an icon
+  (`draw_icon`), a grid's
   subdivisions, the item a dropdown or a toggle slider shows (kept among its items), and
   text raygui copies into a buffer of its own: a control's items, `"One;Two"`, under 1024
   bytes, each of a toggle group's under 256, and `icon_text`'s under 1019.
@@ -85,9 +90,11 @@ person has reviewed since, against raygui 5.0's source:
 - **Every control was run** in a window on ordinary, negative, zero, huge and NaN bounds and
   values, and on empty, long, many-item, many-line and icon-naming text.
 
-What is not reviewed is still under `#[review]`, and a program that calls it does not
-compile: `icons`, raygui's icon table, which is to be a `&[][8]u32` once Dazzle can say a
-view of memory C keeps for good.
+- **`icons()` is raygui's icon table as it is**, a `const &[][8]u32` of its 512 icons with no
+  copy: raygui never frees a table nor writes one, and a load leaves the one before it as it
+  was, so a view of it stays valid for the whole program (Dazzle's `static_slice`, D-0176).
+
+Nothing is left under `#[review]`.
 
 ## Working on it
 
