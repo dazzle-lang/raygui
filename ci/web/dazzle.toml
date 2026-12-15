@@ -1,0 +1,10 @@
+[module]
+name    = "web"
+sources = ["src/**/*.dz"]
+
+# What CI builds for the web (.github/workflows/ci.yml): the binding as a program uses it,
+# beside the raylib binding it is built over.
+[dependencies]
+std = { open = true }
+gui = { path = "../.." }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.2" }
