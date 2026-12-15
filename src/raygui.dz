@@ -64,6 +64,14 @@ fn style_at(control: i32, property: i32) {
 /// How many items raygui splits a control's `"One;Two"` into (`GuiTextSplit`): one more than
 /// its `;`s and line breaks, 128 at most. It splits a copy, in a buffer of 1024 bytes, and
 /// leaves the last item unended when the text fills it, so the text is held under that.
+/// How many entries raygui is given apart, counted in an `int`.
+fn entries(n: usize) -> i32 {
+    if n > 2147483647 {
+        panic!("raygui counts entries in an i32")
+    }
+    return n as i32
+}
+
 fn items(text: &cstr) -> i32 {
     let s = text as &str
     if s.byte_len >= 1024 {
@@ -316,6 +324,14 @@ pub fn label_button(bounds: rl::Rectangle, text: &cstr) -> i32 {
 pub fn text_box(bounds: rl::Rectangle, text: &mut []i8, edit_mode: bool) -> i32 {
     window()
     text[text.len - 1] = 0
+    // Editing, raygui scrolls the text while it is at least as wide as the text area, the box
+    // less its border and padding, which any text is when that is no wider than 0: it walks
+    // past the text's end. Such a box is drawn as one not being edited, as small as any
+    // control too small to show.
+    let inner = bounds.width - 2.0 * (native::GuiGetStyle(TEXTBOX, BORDER_WIDTH) + native::GuiGetStyle(TEXTBOX, TEXT_PADDING)) as f32
+    if edit_mode && !(inner > 0.0) {
+        return native::GuiTextBox(rectangle_to_c(bounds), text, false)
+    }
     return native::GuiTextBox(rectangle_to_c(bounds), text, edit_mode)
 }
 
@@ -476,10 +492,12 @@ pub fn color_panel_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::V
 /// Get raygui icons data pointer
 ///
 /// The library's `GuiGetIcons`: `unsigned int *GuiGetIcons(void)`.
-#[review("returns a pointer to `u32`: to one, or to how many, and who frees it?")]
-pub fn get_icons() -> ^mut u32 {
-    // return native::GuiGetIcons()
-    panic!("`get_icons` awaits review")
+/// raygui's icons, 16×16 bits each as 8 `u32`, the table its controls draw from: 512 of
+/// them, as `load_icons` always gives raygui. raygui never frees a table, its own nor one
+/// loaded, and never writes one, so this stays as it is after a load: the table before it.
+#[review("a `&[][8]u32` of raygui's table, which it never frees nor writes, is a view of nothing a caller can see (DZ0571): waits on whether `unsafe` may make a `const &[]T` of memory C keeps for good")]
+pub fn icons() -> ^u32 {
+    panic!("`icons` awaits review")
 }
 
 /// Load raygui icons file (.rgi) into internal icons data
@@ -487,10 +505,12 @@ pub fn get_icons() -> ^mut u32 {
 /// The library's `GuiLoadIcons`: `char **GuiLoadIcons(const char *fileName, bool loadIconsName)`.
 ///
 /// The icons' names are not loaded: raygui would allocate them for the caller to free.
-#[review("raygui then reads icons from the file's array, as many as it holds, while a control's text names icons up to 511 (`#300#`), and raygui's own files hold 256: a text reads past it")]
-pub fn load_icons(file_name: &cstr) {
-    // native::GuiLoadIcons(file_name, false)
-    panic!("`load_icons` awaits review")
+/// Icons from a `.rgi` file, as `load_icons_from_memory`: `false`, changing nothing, where
+/// the file cannot be read or is not one. raygui's own reader keeps the file's bytes for good.
+#[main_thread]
+pub fn load_icons(file_name: &cstr) -> bool {
+    let data = rl::load_file_data(file_name)
+    return load_icons_from_memory(data.as_slice())
 }
 
 /// Load raygui icons file (.rgi) from memory into internal icons data
@@ -498,10 +518,51 @@ pub fn load_icons(file_name: &cstr) {
 /// The library's `GuiLoadIconsFromMemory`: `char **GuiLoadIconsFromMemory(const unsigned char *fileData, int dataSize, bool loadIconsName)`.
 ///
 /// The icons' names are not loaded, as `load_icons` does not; raygui keeps none of the bytes.
-#[review("raygui then reads icons from the file's array, as many as it holds, while a control's text names icons up to 511 (`#300#`), and raygui's own files hold 256: a text reads past it")]
-pub fn load_icons_from_memory(file_data: &[]u8) {
-    // native::GuiLoadIconsFromMemory(file_data, false)
-    panic!("`load_icons_from_memory` awaits review")
+/// Icons from a `.rgi` file's bytes, in place of raygui's, the file's icons first and blank
+/// ones after them to 512; their names are not kept. `false`, changing nothing, where the bytes
+/// are not a `.rgi` of 16×16 icons, or are fewer than its header says.
+///
+/// raygui reads the header's count and never the bytes' length, and sizes its table by the
+/// count, while a control's text names any icon below 512 (`"#300#"`) and draws it from that
+/// table unchecked: its own file holds 256. So it is given a file of 512.
+#[main_thread]
+pub fn load_icons_from_memory(file_data: &[]u8) -> bool {
+    if file_data.len < 12 {
+        return false
+    }
+    let header = file_data[0..12]
+    if header[0] != 'r' as u8 || header[1] != 'G' as u8 || header[2] != 'I' as u8 || header[3] != ' ' as u8 {
+        return false
+    }
+    let icons = header[8] as usize | header[9] as usize << 8
+    let size = header[10] as usize | header[11] as usize << 8
+    // Each icon has a name of 32 bytes, then its 32 bytes of bits.
+    if size != 16 || icons < 1 || icons > 512 || file_data.len < 12 + icons * 64 {
+        return false
+    }
+    let mut padded = List<u8>()
+    for b in header {
+        padded.push(b)
+    }
+    padded[8] = 0
+    padded[9] = 2
+    // No names, as raygui skips them unread, then the icons.
+    let mut i: usize = 0
+    while i < 512 * 32 {
+        padded.push(0)
+        i += 1
+    }
+    let bits = file_data[12 + icons * 32..12 + icons * 64]
+    for b in bits {
+        padded.push(b)
+    }
+    i = icons * 32
+    while i < 512 * 32 {
+        padded.push(0)
+        i += 1
+    }
+    let _ = native::GuiLoadIconsFromMemory(padded.as_slice(), false)
+    return true
 }
 
 /// Toggle Button control
@@ -700,17 +761,24 @@ pub fn list_view(
 /// List View control, using text entries list and returning focus entry
 ///
 /// The library's `GuiListViewEx`: `int GuiListViewEx(Rectangle bounds, char **text, int count, int *scrollIndex, int *active, int *focus)`.
-#[review("`text`: a pointer to `^mut i8`: to one, or to how many? Does the library keep it?; `scroll_index`: a pointer to `i32`: to one, or to how many? Does the library keep it?; `active`: a pointer to `i32`: to one, or to how many? Does the library keep it?; `focus`: a pointer to `i32`: to one, or to how many? Does the library keep it?; a guess from the names: if `count` is how many, take a slice, `[]mut ^mut i8`, and pass its length; if it is one `i32` the library writes, take `&mut i32`; if it is one `i32` the library writes, take `&mut i32`; if it is one `i32` the library writes, take `&mut i32`")]
+/// A list view of `items`, one an entry, raygui's `GuiListView` with the entries apart rather
+/// than split out of one text. `scroll_index`, `active` and `focus` are the first entry shown,
+/// the one chosen and the one under the pointer, which raygui reads and writes; it reads only
+/// the `items.len` entries, and keeps none.
+#[main_thread]
 pub fn list_view_ex(
     bounds: rl::Rectangle,
-    text: ^mut ^mut i8,
-    count: i32,
-    scroll_index: ^mut i32,
-    active: ^mut i32,
-    focus: ^mut i32
+    items: &[]&cstr,
+    scroll_index: &mut i32,
+    active: &mut i32,
+    focus: &mut i32
 ) -> i32 {
-    // return native::GuiListViewEx(rectangle_to_c(bounds), text, count, scroll_index, active, focus)
-    panic!("`list_view_ex` awaits review")
+    window()
+    let count = entries(items.len)
+    let text = unsafe {
+        items.ptr as ^mut ^mut i8
+    }
+    return native::GuiListViewEx(rectangle_to_c(bounds), text, count, scroll_index, active, focus)
 }
 
 /// Tab Bar control
@@ -726,17 +794,27 @@ pub fn tab_bar(bounds: rl::Rectangle, text: &cstr, hscroll: &mut i32, active: &m
 /// Tab Bar control, using text entries list and returning focus entry
 ///
 /// The library's `GuiTabBarEx`: `int GuiTabBarEx(Rectangle bounds, char **text, int count, int *hscroll, int *active, int *focus)`.
-#[review("`text`: a pointer to `^mut i8`: to one, or to how many? Does the library keep it?; `hscroll`: a pointer to `i32`: to one, or to how many? Does the library keep it?; `active`: a pointer to `i32`: to one, or to how many? Does the library keep it?; `focus`: a pointer to `i32`: to one, or to how many? Does the library keep it?; a guess from the names: if `count` is how many, take a slice, `[]mut ^mut i8`, and pass its length; if it is one `i32` the library writes, take `&mut i32`; if it is one `i32` the library writes, take `&mut i32`; if it is one `i32` the library writes, take `&mut i32`")]
+/// A tab bar of `tabs`, one a tab, raygui's `GuiTabBar` with the tabs apart rather than
+/// split out of one text. `hscroll`, `active` and `focus` as `list_view_ex`'s; `active` is
+/// kept to a tab. With no tabs it draws nothing, and changes none of them: raygui would set
+/// `active` to -1.
+#[main_thread]
 pub fn tab_bar_ex(
     bounds: rl::Rectangle,
-    text: ^mut ^mut i8,
-    count: i32,
-    hscroll: ^mut i32,
-    active: ^mut i32,
-    focus: ^mut i32
+    tabs: &[]&cstr,
+    hscroll: &mut i32,
+    active: &mut i32,
+    focus: &mut i32
 ) -> i32 {
-    // return native::GuiTabBarEx(rectangle_to_c(bounds), text, count, hscroll, active, focus)
-    panic!("`tab_bar_ex` awaits review")
+    window()
+    if tabs.len == 0 {
+        return 0
+    }
+    let count = entries(tabs.len)
+    let text = unsafe {
+        tabs.ptr as ^mut ^mut i8
+    }
+    return native::GuiTabBarEx(rectangle_to_c(bounds), text, count, hscroll, active, focus)
 }
 
 /// Message Box control, displays a message

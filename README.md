@@ -8,9 +8,12 @@ one it calls and its C declaration.
 ```toml
 [dependencies]
 rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.2.0" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.2.0" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.2.1" }
 std = { open = true }
 ```
+
+0.2.1 needs `dz` built from Dazzle's `master` of 2026-12-15 or later: the 0.4.1 release passes
+raygui's `char **` entries to C uncast, which GCC refuses. On 0.4.1, use 0.2.0.
 
 ```dz
 fn main() {
@@ -66,12 +69,25 @@ person has reviewed since, against raygui 5.0's source:
 - **`load_font(file, size)` gives raygui a font it owns**, as it owns a style's:
   `load_style_default` frees it, so an `rl::Font`, which frees itself, is not taken.
   `font_base_size` is what `GuiGetFont` gives a program.
+- **Icons load whole**: `load_icons(file)` and `load_icons_from_memory(bytes)` give `false`,
+  changing nothing, for what is not a `.rgi` of 16×16 icons or is shorter than its header
+  says, which raygui reads unchecked. raygui sizes its table by the file while a text names
+  any icon below 512 (`"#300#"`), and its own file holds 256, so it is given the file's icons
+  and blank ones after them: one the file lacks draws as nothing.
+- **`list_view_ex` and `tab_bar_ex` take a slice of entries**, `&[]&cstr`, raygui's
+  `char **` and its count, which it only reads, and `&mut i32` for the first shown, the one
+  chosen and the one under the pointer. A tab bar with no tabs draws nothing and changes
+  none of them.
+- **Every control needs an open window**, as raylib's drawing does, and panics before
+  `rl::init_window` or after `rl::close_window`. A `text_box` too narrow for any text, its
+  width no more than its border and padding, is drawn as one not being edited: raygui's
+  editing would scroll past the text's end.
+- **Every control was run** in a window on ordinary, negative, zero, huge and NaN bounds and
+  values, and on empty, long, many-item, many-line and icon-naming text.
 
 What is not reviewed is still under `#[review]`, and a program that calls it does not
-compile. `dz check` in this folder lists every one: `load_icons` and
-`load_icons_from_memory`, since raygui then reads the file's icons while a text may name
-any of 512, and its own files hold 256; `get_icons`, raygui's own array; and `list_view_ex` and `tab_bar_ex`, which take an array of C strings, where
-`list_view` and `tab_bar` take them as one text, `"One;Two;Three"`.
+compile: `icons`, raygui's icon table, which is to be a `&[][8]u32` once Dazzle can say a
+view of memory C keeps for good.
 
 ## Working on it
 

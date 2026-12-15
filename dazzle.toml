@@ -1,11 +1,11 @@
 [module]
 name    = "raygui"
-version = "0.2.0"
+version = "0.2.1"
 sources = ["src/**/*.dz"]
 
 # raygui 5.0's binding (spec §15.2), first written by `dz bind --strip-prefix Gui` from the
 # header, over the raylib binding (D-0173). Programs depend on both, `gui = { git =
-# "https://github.com/dazzle-lang/raygui", version = "0.2.0" }` beside `rl`, and call
+# "https://github.com/dazzle-lang/raygui", version = "0.2.1" }` beside `rl`, and call
 # `gui::button` with an `rl::Rectangle`. raygui itself is the private dependency `native`,
 # built against the raylib the raylib binding builds (`uses`); raylib's declarations, which
 # its header includes, are the raylib binding's. `dz check` here lists each function still
