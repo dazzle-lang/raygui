@@ -7,12 +7,12 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.1" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.1" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.2" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.2" }
 std = { open = true }
 ```
 
-0.3.1 needs `dz` built from Dazzle's `master` of 2026-12-15 or later, which has `static_slice`
+0.3.1 and later need `dz` built from Dazzle's `master` of 2026-12-15 or later, which has `static_slice`
 and passes raygui's `char **` entries to C cast, where the 0.4.1 release passes them uncast,
 which GCC refuses. On 0.4.1, use 0.2.0.
 
@@ -42,6 +42,12 @@ fn main() {
 }
 ```
 
+## What 0.3.2 changed
+
+The side a scroll bar is on is a `ScrollBarSide`, set by `set_scroll_bar_side(.LEFT)` and read
+by `get_scroll_bar_side()`, in place of 0.3.1's `SCROLLBAR_LEFT_SIDE` and
+`SCROLLBAR_RIGHT_SIDE` constants.
+
 ## What 0.3.1 changed
 
 raygui's enums are this binding's own, so each has `name()`, `from_value` and `variants()`
@@ -68,14 +74,14 @@ what this binding declares.
   `set_combo_box_style`, `set_dropdown_box_style`, `set_text_box_style`,
   `set_value_box_style`, `set_tab_bar_style`, `set_list_view_style` and
   `set_color_picker_style`, each with its `get_…`. A property whose value is an enum is set
-  and read as it: `set_text_alignment(control, …)`, `set_text_alignment_vertical` and
-  `set_text_wrap_mode`, with their getters.
+  and read as it: `set_text_alignment(control, …)`, `set_text_alignment_vertical`,
+  `set_text_wrap_mode` and `set_scroll_bar_side`, with their getters.
 
   ```dz
   gui::set_style(.BUTTON, .BORDER_WIDTH, 3)
   gui::set_default_style(.TEXT_SIZE, 20)
   gui::set_toggle_style(.PADDING, 8)
-  gui::set_list_view_style(.SCROLLBAR_SIDE, gui::SCROLLBAR_LEFT_SIDE)
+  gui::set_scroll_bar_side(.LEFT)
   gui::set_text_alignment(.LABEL, .CENTER)
   gui::set_text_wrap_mode(.WORD)
   if gui::get_text_alignment(.LABEL) == .CENTER { … }

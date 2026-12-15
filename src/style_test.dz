@@ -43,8 +43,12 @@ fn each_control_s_own_properties_are_its_own() {
     assert(get_value_box_style(.BUTTON_WIDTH) == 16 && native::GuiGetStyle(native::VALUEBOX, native::SPINNER_BUTTON_WIDTH) == 16)
     set_tab_bar_style(.ITEMS_WIDTH, 17)
     assert(get_tab_bar_style(.ITEMS_WIDTH) == 17 && native::GuiGetStyle(native::TABBAR, native::TAB_ITEMS_WIDTH) == 17)
-    set_list_view_style(.SCROLLBAR_SIDE, SCROLLBAR_LEFT_SIDE)
-    assert(get_list_view_style(.SCROLLBAR_SIDE) == 0 && native::GuiGetStyle(native::LISTVIEW, native::SCROLLBAR_SIDE) == 0)
+    set_scroll_bar_side(.LEFT)
+    assert(get_scroll_bar_side() == .LEFT && native::GuiGetStyle(native::LISTVIEW, native::SCROLLBAR_SIDE) == 0)
+    set_list_view_style(.SCROLLBAR_SIDE, 7)
+    assert(get_scroll_bar_side() == .RIGHT)
+    set_scroll_bar_side(.RIGHT)
+    assert(get_list_view_style(.SCROLLBAR_SIDE) == 1)
     set_color_picker_style(.HUEBAR_WIDTH, 18)
     assert(get_color_picker_style(.HUEBAR_WIDTH) == 18 && native::GuiGetStyle(native::COLORPICKER, native::HUEBAR_WIDTH) == 18)
     // Another control's property of the same number is left as it was.
@@ -75,7 +79,7 @@ fn text_layout_is_set_and_read_as_its_enum() {
 
 #[test]
 fn the_constants_are_raygui_s() {
-    assert(SCROLLBAR_LEFT_SIDE == native::SCROLLBAR_LEFT_SIDE && SCROLLBAR_RIGHT_SIDE == native::SCROLLBAR_RIGHT_SIDE)
+    assert(ScrollBarSide::LEFT as i32 == native::SCROLLBAR_LEFT_SIDE && ScrollBarSide::RIGHT as i32 == native::SCROLLBAR_RIGHT_SIDE)
     assert(RAYGUI_VERSION_MAJOR == native::RAYGUI_VERSION_MAJOR)
     assert(RAYGUI_VERSION_MINOR == native::RAYGUI_VERSION_MINOR)
     assert(RAYGUI_VERSION_PATCH == native::RAYGUI_VERSION_PATCH)

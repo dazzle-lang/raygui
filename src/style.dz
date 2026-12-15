@@ -286,10 +286,29 @@ pub fn get_text_wrap_mode() -> TextWrapMode {
     return TextWrapMode::from_value(n as i64) or .NONE
 }
 
-/// `ListViewProperty::SCROLLBAR_SIDE`'s value for a scroll bar on the left of a list view or
-/// scroll panel: raygui's `SCROLLBAR_LEFT_SIDE`.
-pub const SCROLLBAR_LEFT_SIDE: i32 = 0
+/// Which side of a list view or a scroll panel its scroll bar is on: raygui's
+/// `SCROLLBAR_LEFT_SIDE` and `SCROLLBAR_RIGHT_SIDE`.
+pub enum ScrollBarSide : i32 {
+    LEFT = 0
+    /// raygui's default.
+    RIGHT = 1
+}
 
-/// `ListViewProperty::SCROLLBAR_SIDE`'s value for a scroll bar on the right, raygui's
-/// default: `SCROLLBAR_RIGHT_SIDE`.
-pub const SCROLLBAR_RIGHT_SIDE: i32 = 1
+/// Put the scroll bar of every list view and scroll panel on one side: raygui reads it from
+/// `.LISTVIEW` for both
+///
+/// The library's `GuiSetStyle(LISTVIEW, SCROLLBAR_SIDE, side)`.
+#[main_thread]
+pub fn set_scroll_bar_side(side: ScrollBarSide) {
+    native::GuiSetStyle(Control::LISTVIEW as i32, ListViewProperty::SCROLLBAR_SIDE as i32, side as i32)
+}
+
+/// Which side the scroll bars are on. Any number but the left's is `.RIGHT`, which raygui
+/// draws it as.
+///
+/// The library's `GuiGetStyle(LISTVIEW, SCROLLBAR_SIDE)`.
+#[main_thread]
+pub fn get_scroll_bar_side() -> ScrollBarSide {
+    let n = native::GuiGetStyle(Control::LISTVIEW as i32, ListViewProperty::SCROLLBAR_SIDE as i32)
+    return ScrollBarSide::from_value(n as i64) or .RIGHT
+}
