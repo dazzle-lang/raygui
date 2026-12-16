@@ -7,8 +7,8 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.2" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.2" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.3" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.3" }
 std = { open = true }
 ```
 
@@ -41,6 +41,11 @@ fn main() {
     }
 }
 ```
+
+## What 0.3.3 changed
+
+It is built over raylib's binding 0.3.3, which binds rlgl, raymath and rcamera and reaches
+every field of raylib's structs. raygui itself is as it was.
 
 ## What 0.3.2 changed
 
