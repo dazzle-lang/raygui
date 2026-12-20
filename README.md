@@ -7,40 +7,52 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.3.3" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.3.3" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.0" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.4.0" }
 std = { open = true }
 ```
 
 0.3.1 and later need `dz` built from Dazzle's `master` of 2026-12-15 or later, which has `static_slice`
 and passes raygui's `char **` entries to C cast, where the 0.4.1 release passes them uncast,
-which GCC refuses. On 0.4.1, use 0.2.0.
+which GCC refuses. On 0.4.1, use 0.2.0. 0.4.0 and later need `dz` from `master` of 2026-12-20 or
+later, as raylib's binding 0.5.0 does; on Dazzle 0.5, use 0.3.3.
 
 ```dz
 fn main() {
-    rl::init_window(400, 200, "Dazzle + raygui")
-    defer rl::close_window()
-    rl::set_target_fps(60)
+    let mut window = rl::Window::open(400, 200, "Dazzle + raygui") or { e ->
+        eprintln!("{}", e.message)
+        return
+    }
+    window.set_target_fps(60)
 
     gui::set_default_style(.TEXT_SIZE, 20)
     let mut clicks = 0
     let mut loud = false
     let mut volume: f32 = 0.5
     let save = gui::icon_text(.FILE_SAVE, "Save")
-    while !rl::window_should_close() {
-        rl::begin_drawing()
-        rl::clear_background(.RAYWHITE)
+    while !window.should_close() {
+        let d = window.begin_drawing()
+        d.clear_background(.RAYWHITE)
         if gui::button(rl::Rectangle{ x: 20, y: 20, width: 120, height: 30 }, save.as_cstr()) == .PRESSED {
             clicks += 1
         }
         gui::check_box(rl::Rectangle{ x: 20, y: 70, width: 20, height: 20 }, "Loud", &mut loud)
         gui::slider_bar(rl::Rectangle{ x: 80, y: 110, width: 200, height: 20 }, "Volume", "", &mut volume, 0, 1)
         let said = format!("{} clicks", clicks)
-        rl::draw_text(said.as_cstr(), 160, 26, 20, .DARKGRAY)
-        rl::end_drawing()
+        d.draw_text(said, 160, 26, 20, .DARKGRAY)
     }
 }
 ```
+
+## What 0.4.0 changed
+
+It is built over raylib's binding 0.5.0, which owns what raylib hands out: the window is a
+value, `rl::Window::open(…)`, drawing happens in the frame it begins, and raygui's controls
+draw into that frame as they did between `begin_drawing` and `end_drawing`. raylib's
+binding's vectors, matrix and quaternion are `std`'s `Vec2`, `Vec3`, `Vec4`, `Mat4` and
+`Quat`, so `scroll_panel` and `grid` take a `&mut Vec2`, and `color_picker_hsv` and
+`color_panel_hsv` a `&mut Vec3`, where they took raylib's `Vector2` and `Vector3`.
+`load_icons` takes its path as a `&str`, as raylib's binding takes a path.
 
 ## What 0.3.3 changed
 
@@ -140,8 +152,9 @@ person has reviewed since, against raygui 5.0's source:
 - **`load_font(file, size)` gives raygui a font it owns**, as it owns a style's:
   `load_style_default` frees it, so an `rl::Font`, which frees itself, is not taken.
   `font_base_size` is what `GuiGetFont` gives a program.
-- **Icons load whole**: `load_icons(file)` and `load_icons_from_memory(bytes)` give `false`,
-  changing nothing, for what is not a `.rgi` of 16×16 icons or is shorter than its header
+- **Icons load whole**: `load_icons(file)`, whose path is a `&str` as raylib's binding's
+  are, and `load_icons_from_memory(bytes)` give `false`, changing nothing, for a file that
+  cannot be read, or what is not a `.rgi` of 16×16 icons or is shorter than its header
   says, which raygui reads unchecked. raygui sizes its table by the file while a text names
   any icon below 512 (`"#300#"`), and its own file holds 256, so it is given the file's icons
   and blank ones after them: one the file lacks draws as nothing.
@@ -150,7 +163,7 @@ person has reviewed since, against raygui 5.0's source:
   chosen and the one under the pointer. A tab bar with no tabs draws nothing and changes
   none of them.
 - **Every control needs an open window**, as raylib's drawing does, and panics before
-  `rl::init_window` or after `rl::close_window`. A `text_box` too narrow for any text, its
+  `rl::Window::open` or after the window closes. A `text_box` too narrow for any text, its
   width no more than its border and padding, is drawn as one not being edited: raygui's
   editing would scroll past the text's end.
 - **Every control was run** in a window on ordinary, negative, zero, huge and NaN bounds and

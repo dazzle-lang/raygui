@@ -3,20 +3,20 @@
 // person has decided what its text asks, made it safe and removed the marker; `dz check`
 // on this module lists every one still to do.
 
-fn vector2_to_c(v: rl::Vector2) -> native::Vector2 {
+fn vector2_to_c(v: Vec2) -> native::Vector2 {
     return native::Vector2{ x: v.x, y: v.y }
 }
 
-fn vector2_from_c(v: native::Vector2) -> rl::Vector2 {
-    return rl::Vector2{ x: v.x, y: v.y }
+fn vector2_from_c(v: native::Vector2) -> Vec2 {
+    return Vec2{ x: v.x, y: v.y }
 }
 
-fn vector3_to_c(v: rl::Vector3) -> native::Vector3 {
+fn vector3_to_c(v: Vec3) -> native::Vector3 {
     return native::Vector3{ x: v.x, y: v.y, z: v.z }
 }
 
-fn vector3_from_c(v: native::Vector3) -> rl::Vector3 {
-    return rl::Vector3{ x: v.x, y: v.y, z: v.z }
+fn vector3_from_c(v: native::Vector3) -> Vec3 {
+    return Vec3{ x: v.x, y: v.y, z: v.z }
 }
 
 fn color_to_c(v: rl::Color) -> native::Color {
@@ -432,7 +432,7 @@ pub fn scroll_panel(
     bounds: rl::Rectangle,
     text: &cstr,
     content: rl::Rectangle,
-    scroll: &mut rl::Vector2,
+    scroll: &mut Vec2,
     view: &mut rl::Rectangle
 ) -> Result {
     window()
@@ -453,7 +453,7 @@ pub fn grid(
     text: &cstr,
     spacing: f32,
     subdivs: i32,
-    mouse_cell: &mut rl::Vector2
+    mouse_cell: &mut Vec2
 ) -> Result {
     window()
     // `i % subdivs` for each line, and `bounds.width / spacing` lines.
@@ -472,7 +472,7 @@ pub fn grid(
 ///
 /// The library's `GuiColorPickerHSV`: `int GuiColorPickerHSV(Rectangle bounds, const char *text, Vector3 *colorHsv)`.
 #[main_thread]
-pub fn color_picker_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::Vector3) -> Result {
+pub fn color_picker_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut Vec3) -> Result {
     window()
     let mut color_hsv_c = vector3_to_c(color_hsv)
     let result = native::GuiColorPickerHSV(rectangle_to_c(bounds), text, &mut color_hsv_c)
@@ -484,7 +484,7 @@ pub fn color_picker_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::
 ///
 /// The library's `GuiColorPanelHSV`: `int GuiColorPanelHSV(Rectangle bounds, const char *text, Vector3 *colorHsv)`.
 #[main_thread]
-pub fn color_panel_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut rl::Vector3) -> Result {
+pub fn color_panel_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut Vec3) -> Result {
     window()
     let mut color_hsv_c = vector3_to_c(color_hsv)
     let result = native::GuiColorPanelHSV(rectangle_to_c(bounds), text, &mut color_hsv_c)
@@ -518,8 +518,8 @@ pub fn icons() -> const &[][8]u32 {
 /// Icons from a `.rgi` file, as `load_icons_from_memory`: `false`, changing nothing, where
 /// the file cannot be read or is not one. raygui's own reader keeps the file's bytes for good.
 #[main_thread]
-pub fn load_icons(file_name: &cstr) -> bool {
-    let data = rl::load_file_data(file_name)
+pub fn load_icons(file_name: &str) -> bool {
+    let data = rl::load_file_data(file_name) or return false
     return load_icons_from_memory(data.as_slice())
 }
 
@@ -923,11 +923,11 @@ pub fn icon_text_id(id: i32, text: &cstr) -> String {
     }
 }
 
-/// raygui draws through raylib, which reaches through a null batch before `init_window` and
-/// after `close_window`.
+/// raygui draws through raylib, which reaches through a null batch before a window is open
+/// and after it closes.
 #[main_thread]
 fn window() {
-    if !rl::is_window_ready() {
-        panic!("raygui draws while a window is open: call rl::init_window first")
+    if !native::IsWindowReady() {
+        panic!("raygui draws while a window is open: rl::Window::open first")
     }
 }
