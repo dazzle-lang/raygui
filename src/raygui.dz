@@ -519,10 +519,8 @@ pub fn color_panel_hsv(bounds: rl::Rectangle, text: &cstr, color_hsv: &mut Vec3)
 #[main_thread]
 pub fn icons() -> const &[][8]u32 {
     // `GuiGetIcons` reads `guiIconsPtr`, which a load on another thread would be writing.
-    // Called outside `unsafe`, which does not count a C call for `#[main_thread]` (T-0694).
-    let table = native::GuiGetIcons()
     return unsafe {
-        static_slice(table as ^[8]u32, 512)
+        static_slice(native::GuiGetIcons() as ^[8]u32, 512)
     }
 }
 
