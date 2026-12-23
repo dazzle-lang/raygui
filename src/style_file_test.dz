@@ -1,0 +1,122 @@
+// What `style_file.dz` refuses, which raygui would read past or write past: `dz test`. None
+// needs a window.
+
+/// A `.rgs` of version 600 that sets `count` properties, by its header, and holds `held`.
+fn style_of(count: u32, held: &[](u8, u8, u32)) -> List<u8> {
+    let mut out = List<u8>()
+    out.extend("rGS ".as_bytes())
+    push_int(&mut out, 600)
+    push_int(&mut out, count)
+    for control, property, value in held {
+        push_int(&mut out, control as u32 | property as u32 << 16)
+        push_int(&mut out, value)
+    }
+    return out
+}
+
+#[test]
+fn a_style_is_read_from_memory() {
+    let mut style = style_of(2, &[(0, 16, 20), (2, 12, 7)])
+    // No font.
+    push_int(&mut style, 0)
+    assert(load_style_from_memory(style.as_slice()))
+    assert(get_default_style(.TEXT_SIZE) == 20 && get_style(.BUTTON, .BORDER_WIDTH) == 7)
+    load_style_default()
+    assert(get_default_style(.TEXT_SIZE) == 10)
+}
+
+#[test]
+fn what_is_not_a_whole_style_is_refused() {
+    assert(!load_style_from_memory(&[]))
+    assert(!load_style_from_memory("rGS ".as_bytes()))
+    assert(!load_style_from_memory("a file that is no style of raygui's".as_bytes()))
+    // Its header counts a million properties, and more than an `int`.
+    assert(!load_style_from_memory(style_of(1000000, &[(0, 16, 20)]).as_slice()))
+    assert(!load_style_from_memory(style_of(0xffffffff, &[(0, 16, 20)]).as_slice()))
+    // Nothing says whether it has a font.
+    assert(!load_style_from_memory(style_of(1, &[(0, 16, 20)]).as_slice()))
+    // A control past raygui's 16, and a property past its 24.
+    let mut style = style_of(1, &[(16, 0, 1)])
+    push_int(&mut style, 0)
+    assert(!load_style_from_memory(style.as_slice()))
+    style = style_of(1, &[(1, 24, 1)])
+    push_int(&mut style, 0)
+    assert(!load_style_from_memory(style.as_slice()))
+    assert(get_default_style(.TEXT_SIZE) == 10)
+}
+
+/// A style with a font of one glyph and an image of 2 by 2, whose tables are as `pack` makes
+/// them: their length as a file says it, 0 for plain, and their bytes.
+fn style_with_font(image: &[]u8, packed: u32) -> List<u8> {
+    let mut out = style_of(0, &[])
+    push_int(&mut out, 1)
+    out.extend("font.ttf".as_bytes())
+    for _ in 0..24 {
+        out.push(0)
+    }
+    // Its size, its one glyph, its type, and the white rectangle.
+    push_int(&mut out, 16)
+    push_int(&mut out, 1)
+    for _ in 0..5 {
+        push_int(&mut out, 0)
+    }
+    // 8 bytes of image, 2 by 2 of `UNCOMPRESSED_GRAY_ALPHA`.
+    push_int(&mut out, 8)
+    push_int(&mut out, packed)
+    push_int(&mut out, 2)
+    push_int(&mut out, 2)
+    push_int(&mut out, 2)
+    out.extend(image)
+    // The glyph's rectangle and the glyph, each plain.
+    for _ in 0..2 {
+        push_int(&mut out, 0)
+        for _ in 0..4 {
+            push_int(&mut out, 7)
+        }
+    }
+    return out
+}
+
+#[test]
+fn a_font_s_tables_are_unpacked_and_held_to_their_length() {
+    let image: [8]u8 = [1, 2, 3, 4, 5, 6, 7, 8]
+    let plain = style_with_font(&image, 0)
+    let read = checked_style(plain.as_slice()) or panic!("refused")
+    assert(read == plain)
+    // Compressed, it is given to raygui plain.
+    let packed = rl::compress_data(&image)
+    let whole = style_with_font(packed.as_slice(), packed.len() as u32)
+    let unpacked = checked_style(whole.as_slice()) or panic!("refused")
+    assert(unpacked == plain)
+    // Any part of either is refused.
+    for n in 0..plain.len() {
+        assert(checked_style(plain[0..n]) == none)
+    }
+    for n in 0..whole.len() {
+        assert(checked_style(whole[0..n]) == none)
+    }
+    // An image that unpacks to fewer bytes than its size.
+    let few = rl::compress_data(image[0..4])
+    assert(checked_style(style_with_font(few.as_slice(), few.len() as u32).as_slice()) == none)
+}
+
+#[test]
+fn a_text_style_sets_only_properties_controls_have() {
+    assert(text_style_fits("# a style\nv 600\np 00 16 0x00000014  TEXT_SIZE\np 15 23 0x1\n".as_bytes()))
+    assert(!text_style_fits("#\np 16 00 0x1\n".as_bytes()))
+    assert(!text_style_fits("#\np 00 24 0x1\n".as_bytes()))
+    assert(!text_style_fits("#\np99 0 0x1\n".as_bytes()))
+    assert(!text_style_fits("#\np -1 0 0x1\n".as_bytes()))
+    // raygui reads the rest of a long line as another.
+    let mut long = String("#")
+    for _ in 0..254 {
+        long.push(' ')
+    }
+    long.push_str("p 99 99 0x1")
+    assert(!text_style_fits(long.as_bytes()))
+}
+
+#[test]
+fn a_style_file_that_is_not_there_is_not_loaded() {
+    assert(!load_style("no_such_style.rgs"))
+}

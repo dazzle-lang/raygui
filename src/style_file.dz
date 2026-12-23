@@ -1,0 +1,169 @@
+// A style file, `.rgs`, checked before raygui reads it: raygui 5.0 is given a file's length
+// and never reads it, and writes each property where the file's own numbers say (read
+// against its source, `GuiLoadStyle` and `GuiLoadStyleFromMemory`, on 2026-12-23).
+
+/// Whether a file's property is one raygui has a place for: 24 for each of 16 controls.
+fn has_property(control: i64, property: i64) -> bool {
+    return control >= 0 && control < 16 && property >= 0 && property < 24
+}
+
+/// The bytes of a binary `.rgs` that raygui can read whole, `none` for any that it cannot.
+/// Its font's image and tables, which a file may hold compressed, are written out plain, at
+/// the length raygui goes on to read.
+#[main_thread]
+fn checked_style(file: &[]u8) -> List<u8>? {
+    if file.len < 12 {
+        return none
+    }
+    if file[0] != 'r' as u8 || file[1] != 'G' as u8 || file[2] != 'S' as u8 || file[3] != ' ' as u8 {
+        return none
+    }
+    let version = short(file, 4) or return none
+    let count = int(file, 8) or return none
+    let mut at: usize = 12
+    // Bounded by the file first, so that what follows cannot wrap.
+    if version < 0 || count < 0 || count as usize > (file.len - at) / 8 {
+        return none
+    }
+    for _ in 0..count {
+        let control = short(file, at) or return none
+        let property = short(file, at + 2) or return none
+        if !has_property(control, property) {
+            return none
+        }
+        at += 8
+    }
+    let font = int(file, at) or return none
+    at += 4
+    let mut out = List<u8>()
+    if font <= 0 {
+        out.extend(file[0..at])
+        return out
+    }
+
+    // The font: its file's name from version 600 on, then its size, its glyphs' count, its
+    // type and the white rectangle of its image.
+    if version >= 600 {
+        at += 32
+    }
+    let size = int(file, at) or return none
+    let glyphs = int(file, at + 4) or return none
+    at += 28
+    // Its image: its bytes plain and compressed, its width, height and format.
+    let plain = int(file, at) or return none
+    let packed = int(file, at + 4) or return none
+    let width = int(file, at + 8) or return none
+    let height = int(file, at + 12) or return none
+    let format = int(file, at + 16) or return none
+    if size < 1 || glyphs < 1 || width < 1 || height < 1 || format < 1 || format > 24 {
+        return none
+    }
+    // raylib counts an image's bytes in an `int`, at 16 a pixel at most.
+    if width > 65536 || height > 65536 || width * height * 16 > 2147483647 || glyphs * 16 > 2147483647 {
+        return none
+    }
+    if plain != native::GetPixelDataSize(width as i32, height as i32, format as i32) as i64 {
+        return none
+    }
+    out.extend(file[0..at + 4])
+    push_int(&mut out, 0)
+    at += 8
+    out.extend(file[at..at + 12])
+    at += 12
+    at = unpack(&mut out, file, at, packed, plain) or return none
+
+    // Its glyphs' rectangles, then the glyphs, 16 bytes each.
+    for _ in 0..2 {
+        let mut packed: i64 = 0
+        if version >= 400 {
+            packed = int(file, at) or return none
+            push_int(&mut out, 0)
+            at += 4
+        }
+        at = unpack(&mut out, file, at, packed, glyphs * 16) or return none
+    }
+    return out
+}
+
+/// Appends the `plain` bytes that `file` holds at `at`, compressed into `packed` or, where
+/// that is 0 or `plain` itself, as they are. Where what is after them starts; `none` where
+/// they are not all there.
+#[main_thread]
+fn unpack(
+    out: &mut List<u8>,
+    file: &[]u8,
+    at: usize,
+    packed: i64,
+    plain: i64
+) -> usize? kills out@items {
+    let compressed = packed > 0 && packed != plain
+    let mut held = plain as usize
+    if compressed {
+        held = packed as usize
+    }
+    if at > file.len || held > file.len - at {
+        return none
+    }
+    let bytes = file[at..at + held]
+    if compressed {
+        let whole = rl::decompress_data(bytes) or return none
+        if whole.len() != plain as usize {
+            return none
+        }
+        out.extend(whole.as_slice())
+    } else {
+        out.extend(bytes)
+    }
+    return at + held
+}
+
+/// The `short` at `at`, `none` past the end: a style's numbers are little-endian.
+fn short(file: &[]u8, at: usize) -> i64? {
+    if at + 2 > file.len {
+        return none
+    }
+    return (file[at] as u16 | file[at + 1] as u16 << 8) as i16 as i64
+}
+
+/// The `int` at `at`, `none` past the end.
+fn int(file: &[]u8, at: usize) -> i64? {
+    if at + 4 > file.len {
+        return none
+    }
+    let low = file[at] as u32 | file[at + 1] as u32 << 8
+    let high = file[at + 2] as u32 | file[at + 3] as u32 << 8
+    return (low | high << 16) as i32 as i64
+}
+
+/// Appends `n` as a style holds it.
+fn push_int(out: &mut List<u8>, n: u32) kills out@items {
+    for shift in [0, 8, 16, 24] {
+        out.push((n >> shift & 255) as u8)
+    }
+}
+
+/// Whether each property a text `.rgs` sets, `p <control> <property> <value>`, is one a
+/// control has. raygui reads a line 255 bytes at a time, so a longer one, whose rest it would
+/// take for a line of its own, is refused.
+fn text_style_fits(file: &[]u8) -> bool {
+    let text = String::from_utf8(file) or return false
+    for line in text.lines() {
+        if line.byte_len > 254 {
+            return false
+        }
+        let rest = line.strip_prefix("p") or continue
+        let mut ids: [2]i64 = [-1, -1]
+        let mut n: usize = 0
+        for word in rest.split_whitespace() {
+            if n == 2 {
+                break
+            }
+            ids[n] = word.parse_i64() or -1
+            n += 1
+        }
+        if !has_property(ids[0], ids[1]) {
+            return false
+        }
+    }
+    return true
+}

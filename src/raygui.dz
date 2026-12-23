@@ -68,9 +68,6 @@ fn result_from_c(n: i32) -> Result {
 // What raygui 5.0 indexes with its arguments and does not check, which this binding checks
 // in its place (read against its source on 2026-12-15).
 
-/// How many items raygui splits a control's `"One;Two"` into (`GuiTextSplit`): one more than
-/// its `;`s and line breaks, 128 at most. It splits a copy, in a buffer of 1024 bytes, and
-/// leaves the last item unended when the text fills it, so the text is held under that.
 /// How many entries raygui is given apart, counted in an `int`.
 fn entries(n: usize) -> i32 {
     if n > 2147483647 {
@@ -79,6 +76,9 @@ fn entries(n: usize) -> i32 {
     return n as i32
 }
 
+/// How many items raygui splits a control's `"One;Two"` into (`GuiTextSplit`): one more than
+/// its `;`s and line breaks, 128 at most. It splits a copy, in a buffer of 1024 bytes, and
+/// leaves the last item unended when the text fills it, so the text is held under that.
 fn items(text: &cstr) -> i32 {
     let s = text as &str
     if s.byte_len >= 1024 {
@@ -168,19 +168,35 @@ pub fn get_state() -> State {
 /// Load style file over global style variable (.rgs)
 ///
 /// The library's `GuiLoadStyle`: `void GuiLoadStyle(const char *fileName)`.
+///
+/// `false`, changing nothing, where the file cannot be read or is not a style: a binary one
+/// as `load_style_from_memory` has it, or a text one, which starts with `#`, with a property
+/// no control has. The font a text style names is loaded from beside it, as raygui loads it.
 #[main_thread]
-pub fn load_style(file_name: &cstr) {
+pub fn load_style(file_name: &cstr) -> bool {
+    let data = rl::load_file_data(file_name as &str) or return false
+    if data.len() == 0 || data[0] != '#' as u8 {
+        return load_style_from_memory(data.as_slice())
+    }
+    if !text_style_fits(data.as_slice()) {
+        return false
+    }
     native::GuiLoadStyle(file_name)
+    return true
 }
 
 /// Load style from memory (binary only)
 ///
 /// The library's `GuiLoadStyleFromMemory`: `void GuiLoadStyleFromMemory(const unsigned char *fileData, int dataSize)`.
 ///
-/// raygui reads the style out of `file_data` and keeps none of it.
+/// raygui reads the style out of `file_data` and keeps none of it. `false`, changing nothing,
+/// where the bytes are not a binary `.rgs`, are fewer than it says, or set a property no
+/// control has: raygui never reads the bytes' length, nor checks what it indexes with them.
 #[main_thread]
-pub fn load_style_from_memory(file_data: &[]u8) {
-    native::GuiLoadStyleFromMemory(file_data)
+pub fn load_style_from_memory(file_data: &[]u8) -> bool {
+    let style = checked_style(file_data) or return false
+    native::GuiLoadStyleFromMemory(style.as_slice())
+    return true
 }
 
 /// Load style default over global style

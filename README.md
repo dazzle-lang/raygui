@@ -158,6 +158,10 @@ person has reviewed since, against raygui 5.0's source:
   says, which raygui reads unchecked. raygui sizes its table by the file while a text names
   any icon below 512 (`"#300#"`), and its own file holds 256, so it is given the file's icons
   and blank ones after them: one the file lacks draws as nothing.
+- **A style loads whole**: `load_style(file)` and `load_style_from_memory(bytes)` give
+  `false`, changing nothing, for a file that cannot be read, a binary `.rgs` shorter than it
+  says, and a property no control has, each of which raygui takes unchecked. The font a text
+  style names, as `load_font`'s, is raylib's to read: load one you made or trust.
 - **`list_view_ex` and `tab_bar_ex` take a slice of entries**, `&[]&cstr`, raygui's
   `char **` and its count, which it only reads, and `&mut i32` for the first shown, the one
   chosen and the one under the pointer. A tab bar with no tabs draws nothing and changes
