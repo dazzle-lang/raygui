@@ -82,6 +82,7 @@ fn a_font_s_tables_are_unpacked_and_held_to_their_length() {
     let image: [8]u8 = [1, 2, 3, 4, 5, 6, 7, 8]
     let plain = style_with_font(&image, 0)
     let read = checked_style(plain.as_slice()) or panic!("refused")
+    assert(has_font(read.as_slice()) && !has_font(style_of(0, &[]).as_slice()))
     assert(read == plain)
     // Compressed, it is given to raygui plain.
     let packed = rl::compress_data(&image)

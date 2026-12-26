@@ -181,6 +181,7 @@ pub fn load_style(file_name: &cstr) -> bool {
     if !text_style_fits(data.as_slice()) {
         return false
     }
+    loads_style(false)
     native::GuiLoadStyle(file_name)
     return true
 }
@@ -195,6 +196,7 @@ pub fn load_style(file_name: &cstr) -> bool {
 #[main_thread]
 pub fn load_style_from_memory(file_data: &[]u8) -> bool {
     let style = checked_style(file_data) or return false
+    loads_style(has_font(style.as_slice()))
     native::GuiLoadStyleFromMemory(style.as_slice())
     return true
 }
@@ -204,6 +206,7 @@ pub fn load_style_from_memory(file_data: &[]u8) -> bool {
 /// The library's `GuiLoadStyleDefault`: `void GuiLoadStyleDefault(void)`.
 #[main_thread]
 pub fn load_style_default() {
+    loads_style(false)
     native::GuiLoadStyleDefault()
 }
 
@@ -267,8 +270,14 @@ pub fn draw_icon_id(id: i32, pos_x: i32, pos_y: i32, pixel_size: i32, color: rl:
 /// Get text width considering gui style and icon size (if required)
 ///
 /// The library's `GuiGetTextWidth`: `int GuiGetTextWidth(const char *text)`.
+///
+/// 0 with no window open, which has no font.
 #[main_thread]
 pub fn get_text_width(text: &cstr) -> i32 {
+    if !native::IsWindowReady() {
+        return 0
+    }
+    style()
     return native::GuiGetTextWidth(text)
 }
 
@@ -415,9 +424,14 @@ pub fn color_panel(bounds: rl::Rectangle, text: &cstr, color: &mut rl::Color) ->
 /// from then on, as it owns a style's: `load_style_default` frees it. An `rl::Font` is not
 /// taken, since raygui may free it while it still holds it. The font it drew with before is
 /// not freed, as raygui frees none it is given but there. Returns `false`, changing nothing,
-/// when the file gives no font.
+/// when the file gives no font or no window is open. It is that window's: the next one opened
+/// starts with raylib's default font.
 #[main_thread]
 pub fn load_font(file_name: &cstr, font_size: i32) -> bool {
+    if !native::IsWindowReady() {
+        return false
+    }
+    style()
     let font = native::LoadFontEx(file_name, font_size, null, 0)
     // A file raylib cannot load gives an empty font, or its default one, neither the file's.
     let empty = !native::IsFontValid(font) || font.texture.id == 0
@@ -435,6 +449,7 @@ pub fn load_font(file_name: &cstr, font_size: i32) -> bool {
 /// Its size, which is all of it a program needs: the font is raygui's.
 #[main_thread]
 pub fn font_base_size() -> i32 {
+    style()
     return native::GuiGetFont().baseSize
 }
 
@@ -944,4 +959,47 @@ fn window() {
     if !native::IsWindowReady() {
         panic!("raygui draws while a window is open: rl::Window::open first")
     }
+    style()
+}
+
+/// raylib's default font as raygui was last given it: its glyphs and their rectangles, null
+/// before the first and once its window is seen closed.
+static FONT_GLYPHS: ^mut native::GlyphInfo = null
+
+static FONT_RECS: ^mut native::Rectangle = null
+
+/// Whether raygui has a style: its first call for one loads its default.
+static STYLED: bool = false
+
+/// Before whatever reads or writes raygui's style. raygui keeps a font from call to call, and
+/// `CloseWindow` frees raylib's default one and the texture of any other: so in each window
+/// raygui is given the one raylib has now. With no window its own first style would read the
+/// glyphs of the font a closed one had.
+#[main_thread]
+fn style() {
+    let font = native::GetFontDefault()
+    if native::IsWindowReady() {
+        if font.glyphs != FONT_GLYPHS || font.recs != FONT_RECS {
+            FONT_GLYPHS = font.glyphs
+            FONT_RECS = font.recs
+            native::GuiSetFont(font)
+        }
+    } else {
+        if !STYLED && font.texture.id != 0 {
+            panic!("raygui makes its first style while a window is open, or before the first: this one has closed")
+        }
+        FONT_GLYPHS = null
+        FONT_RECS = null
+    }
+    STYLED = true
+}
+
+/// Before raygui loads a whole style, whose font it takes from raylib's default one or puts on
+/// the GPU: a style with none may load before the first window.
+#[main_thread]
+fn loads_style(has_font: bool) {
+    if has_font || native::GetFontDefault().texture.id != 0 {
+        window()
+    }
+    style()
 }

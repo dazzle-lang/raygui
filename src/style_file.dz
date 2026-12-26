@@ -85,6 +85,13 @@ fn checked_style(file: &[]u8) -> List<u8>? {
     return out
 }
 
+/// Whether a style `checked_style` gave has a font: the number after its properties.
+fn has_font(style: &[]u8) -> bool {
+    let count = int(style, 8) or return false
+    let font = int(style, 12 + count as usize * 8) or return false
+    return font > 0
+}
+
 /// Appends the `plain` bytes that `file` holds at `at`, compressed into `packed` or, where
 /// that is 0 or `plain` itself, as they are. Where what is after them starts; `none` where
 /// they are not all there.

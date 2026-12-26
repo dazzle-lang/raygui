@@ -9,6 +9,7 @@
 /// The library's `GuiSetStyle`: `void GuiSetStyle(int control, int property, int value)`.
 #[main_thread]
 pub fn set_style(control: Control, property: ControlProperty, value: i32) {
+    style()
     native::GuiSetStyle(control as i32, property as i32, value)
 }
 
@@ -17,6 +18,7 @@ pub fn set_style(control: Control, property: ControlProperty, value: i32) {
 /// The library's `GuiGetStyle`: `int GuiGetStyle(int control, int property)`.
 #[main_thread]
 pub fn get_style(control: Control, property: ControlProperty) -> i32 {
+    style()
     return native::GuiGetStyle(control as i32, property as i32)
 }
 
@@ -26,6 +28,7 @@ pub fn get_style(control: Control, property: ControlProperty) -> i32 {
 /// The library's `GuiSetStyle(DEFAULT, property, value)`.
 #[main_thread]
 pub fn set_default_style(property: DefaultProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::DEFAULT as i32, property as i32, value)
 }
 
@@ -34,6 +37,7 @@ pub fn set_default_style(property: DefaultProperty, value: i32) {
 /// The library's `GuiGetStyle(DEFAULT, property)`.
 #[main_thread]
 pub fn get_default_style(property: DefaultProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::DEFAULT as i32, property as i32)
 }
 
@@ -42,6 +46,7 @@ pub fn get_default_style(property: DefaultProperty) -> i32 {
 /// The library's `GuiSetStyle(TOGGLE, property, value)`.
 #[main_thread]
 pub fn set_toggle_style(property: ToggleProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::TOGGLE as i32, property as i32, value)
 }
 
@@ -50,6 +55,7 @@ pub fn set_toggle_style(property: ToggleProperty, value: i32) {
 /// The library's `GuiGetStyle(TOGGLE, property)`.
 #[main_thread]
 pub fn get_toggle_style(property: ToggleProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::TOGGLE as i32, property as i32)
 }
 
@@ -58,6 +64,7 @@ pub fn get_toggle_style(property: ToggleProperty) -> i32 {
 /// The library's `GuiSetStyle(SLIDER, property, value)`.
 #[main_thread]
 pub fn set_slider_style(property: SliderProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::SLIDER as i32, property as i32, value)
 }
 
@@ -66,6 +73,7 @@ pub fn set_slider_style(property: SliderProperty, value: i32) {
 /// The library's `GuiGetStyle(SLIDER, property)`.
 #[main_thread]
 pub fn get_slider_style(property: SliderProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::SLIDER as i32, property as i32)
 }
 
@@ -74,6 +82,7 @@ pub fn get_slider_style(property: SliderProperty) -> i32 {
 /// The library's `GuiSetStyle(PROGRESSBAR, property, value)`.
 #[main_thread]
 pub fn set_progress_bar_style(property: ProgressBarProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::PROGRESSBAR as i32, property as i32, value)
 }
 
@@ -82,6 +91,7 @@ pub fn set_progress_bar_style(property: ProgressBarProperty, value: i32) {
 /// The library's `GuiGetStyle(PROGRESSBAR, property)`.
 #[main_thread]
 pub fn get_progress_bar_style(property: ProgressBarProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::PROGRESSBAR as i32, property as i32)
 }
 
@@ -90,6 +100,7 @@ pub fn get_progress_bar_style(property: ProgressBarProperty) -> i32 {
 /// The library's `GuiSetStyle(SCROLLBAR, property, value)`.
 #[main_thread]
 pub fn set_scroll_bar_style(property: ScrollBarProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::SCROLLBAR as i32, property as i32, value)
 }
 
@@ -98,6 +109,7 @@ pub fn set_scroll_bar_style(property: ScrollBarProperty, value: i32) {
 /// The library's `GuiGetStyle(SCROLLBAR, property)`.
 #[main_thread]
 pub fn get_scroll_bar_style(property: ScrollBarProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::SCROLLBAR as i32, property as i32)
 }
 
@@ -106,6 +118,7 @@ pub fn get_scroll_bar_style(property: ScrollBarProperty) -> i32 {
 /// The library's `GuiSetStyle(CHECKBOX, property, value)`.
 #[main_thread]
 pub fn set_check_box_style(property: CheckBoxProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::CHECKBOX as i32, property as i32, value)
 }
 
@@ -114,6 +127,7 @@ pub fn set_check_box_style(property: CheckBoxProperty, value: i32) {
 /// The library's `GuiGetStyle(CHECKBOX, property)`.
 #[main_thread]
 pub fn get_check_box_style(property: CheckBoxProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::CHECKBOX as i32, property as i32)
 }
 
@@ -122,6 +136,7 @@ pub fn get_check_box_style(property: CheckBoxProperty) -> i32 {
 /// The library's `GuiSetStyle(COMBOBOX, property, value)`.
 #[main_thread]
 pub fn set_combo_box_style(property: ComboBoxProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::COMBOBOX as i32, property as i32, value)
 }
 
@@ -130,6 +145,7 @@ pub fn set_combo_box_style(property: ComboBoxProperty, value: i32) {
 /// The library's `GuiGetStyle(COMBOBOX, property)`.
 #[main_thread]
 pub fn get_combo_box_style(property: ComboBoxProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::COMBOBOX as i32, property as i32)
 }
 
@@ -138,6 +154,7 @@ pub fn get_combo_box_style(property: ComboBoxProperty) -> i32 {
 /// The library's `GuiSetStyle(DROPDOWNBOX, property, value)`.
 #[main_thread]
 pub fn set_dropdown_box_style(property: DropdownBoxProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::DROPDOWNBOX as i32, property as i32, value)
 }
 
@@ -146,6 +163,7 @@ pub fn set_dropdown_box_style(property: DropdownBoxProperty, value: i32) {
 /// The library's `GuiGetStyle(DROPDOWNBOX, property)`.
 #[main_thread]
 pub fn get_dropdown_box_style(property: DropdownBoxProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::DROPDOWNBOX as i32, property as i32)
 }
 
@@ -154,6 +172,7 @@ pub fn get_dropdown_box_style(property: DropdownBoxProperty) -> i32 {
 /// The library's `GuiSetStyle(TEXTBOX, property, value)`.
 #[main_thread]
 pub fn set_text_box_style(property: TextBoxProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::TEXTBOX as i32, property as i32, value)
 }
 
@@ -162,6 +181,7 @@ pub fn set_text_box_style(property: TextBoxProperty, value: i32) {
 /// The library's `GuiGetStyle(TEXTBOX, property)`.
 #[main_thread]
 pub fn get_text_box_style(property: TextBoxProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::TEXTBOX as i32, property as i32)
 }
 
@@ -170,6 +190,7 @@ pub fn get_text_box_style(property: TextBoxProperty) -> i32 {
 /// The library's `GuiSetStyle(VALUEBOX, property, value)`.
 #[main_thread]
 pub fn set_value_box_style(property: ValueBoxProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::VALUEBOX as i32, property as i32, value)
 }
 
@@ -178,6 +199,7 @@ pub fn set_value_box_style(property: ValueBoxProperty, value: i32) {
 /// The library's `GuiGetStyle(VALUEBOX, property)`.
 #[main_thread]
 pub fn get_value_box_style(property: ValueBoxProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::VALUEBOX as i32, property as i32)
 }
 
@@ -186,6 +208,7 @@ pub fn get_value_box_style(property: ValueBoxProperty) -> i32 {
 /// The library's `GuiSetStyle(TABBAR, property, value)`.
 #[main_thread]
 pub fn set_tab_bar_style(property: TabBarProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::TABBAR as i32, property as i32, value)
 }
 
@@ -194,6 +217,7 @@ pub fn set_tab_bar_style(property: TabBarProperty, value: i32) {
 /// The library's `GuiGetStyle(TABBAR, property)`.
 #[main_thread]
 pub fn get_tab_bar_style(property: TabBarProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::TABBAR as i32, property as i32)
 }
 
@@ -202,6 +226,7 @@ pub fn get_tab_bar_style(property: TabBarProperty) -> i32 {
 /// The library's `GuiSetStyle(LISTVIEW, property, value)`.
 #[main_thread]
 pub fn set_list_view_style(property: ListViewProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::LISTVIEW as i32, property as i32, value)
 }
 
@@ -210,6 +235,7 @@ pub fn set_list_view_style(property: ListViewProperty, value: i32) {
 /// The library's `GuiGetStyle(LISTVIEW, property)`.
 #[main_thread]
 pub fn get_list_view_style(property: ListViewProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::LISTVIEW as i32, property as i32)
 }
 
@@ -218,6 +244,7 @@ pub fn get_list_view_style(property: ListViewProperty) -> i32 {
 /// The library's `GuiSetStyle(COLORPICKER, property, value)`.
 #[main_thread]
 pub fn set_color_picker_style(property: ColorPickerProperty, value: i32) {
+    style()
     native::GuiSetStyle(Control::COLORPICKER as i32, property as i32, value)
 }
 
@@ -226,6 +253,7 @@ pub fn set_color_picker_style(property: ColorPickerProperty, value: i32) {
 /// The library's `GuiGetStyle(COLORPICKER, property)`.
 #[main_thread]
 pub fn get_color_picker_style(property: ColorPickerProperty) -> i32 {
+    style()
     return native::GuiGetStyle(Control::COLORPICKER as i32, property as i32)
 }
 
@@ -235,6 +263,7 @@ pub fn get_color_picker_style(property: ColorPickerProperty) -> i32 {
 /// The library's `GuiSetStyle(control, TEXT_ALIGNMENT, alignment)`.
 #[main_thread]
 pub fn set_text_alignment(control: Control, alignment: TextAlignment) {
+    style()
     native::GuiSetStyle(control as i32, ControlProperty::TEXT_ALIGNMENT as i32, alignment as i32)
 }
 
@@ -244,6 +273,7 @@ pub fn set_text_alignment(control: Control, alignment: TextAlignment) {
 /// The library's `GuiGetStyle(control, TEXT_ALIGNMENT)`.
 #[main_thread]
 pub fn get_text_alignment(control: Control) -> TextAlignment {
+    style()
     let n = native::GuiGetStyle(control as i32, ControlProperty::TEXT_ALIGNMENT as i32)
     return TextAlignment::from_value(n as i64) or .LEFT
 }
@@ -254,6 +284,7 @@ pub fn get_text_alignment(control: Control) -> TextAlignment {
 /// The library's `GuiSetStyle(DEFAULT, TEXT_ALIGNMENT_VERTICAL, alignment)`.
 #[main_thread]
 pub fn set_text_alignment_vertical(alignment: TextAlignmentVertical) {
+    style()
     native::GuiSetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_ALIGNMENT_VERTICAL as i32, alignment as i32)
 }
 
@@ -263,6 +294,7 @@ pub fn set_text_alignment_vertical(alignment: TextAlignmentVertical) {
 /// The library's `GuiGetStyle(DEFAULT, TEXT_ALIGNMENT_VERTICAL)`.
 #[main_thread]
 pub fn get_text_alignment_vertical() -> TextAlignmentVertical {
+    style()
     let n = native::GuiGetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_ALIGNMENT_VERTICAL as i32)
     return TextAlignmentVertical::from_value(n as i64) or .TOP
 }
@@ -273,6 +305,7 @@ pub fn get_text_alignment_vertical() -> TextAlignmentVertical {
 /// The library's `GuiSetStyle(DEFAULT, TEXT_WRAP_MODE, mode)`.
 #[main_thread]
 pub fn set_text_wrap_mode(mode: TextWrapMode) {
+    style()
     native::GuiSetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_WRAP_MODE as i32, mode as i32)
 }
 
@@ -282,6 +315,7 @@ pub fn set_text_wrap_mode(mode: TextWrapMode) {
 /// The library's `GuiGetStyle(DEFAULT, TEXT_WRAP_MODE)`.
 #[main_thread]
 pub fn get_text_wrap_mode() -> TextWrapMode {
+    style()
     let n = native::GuiGetStyle(Control::DEFAULT as i32, DefaultProperty::TEXT_WRAP_MODE as i32)
     return TextWrapMode::from_value(n as i64) or .NONE
 }
@@ -300,6 +334,7 @@ pub enum ScrollBarSide : i32 {
 /// The library's `GuiSetStyle(LISTVIEW, SCROLLBAR_SIDE, side)`.
 #[main_thread]
 pub fn set_scroll_bar_side(side: ScrollBarSide) {
+    style()
     native::GuiSetStyle(Control::LISTVIEW as i32, ListViewProperty::SCROLLBAR_SIDE as i32, side as i32)
 }
 
@@ -309,6 +344,7 @@ pub fn set_scroll_bar_side(side: ScrollBarSide) {
 /// The library's `GuiGetStyle(LISTVIEW, SCROLLBAR_SIDE)`.
 #[main_thread]
 pub fn get_scroll_bar_side() -> ScrollBarSide {
+    style()
     let n = native::GuiGetStyle(Control::LISTVIEW as i32, ListViewProperty::SCROLLBAR_SIDE as i32)
     return ScrollBarSide::from_value(n as i64) or .RIGHT
 }

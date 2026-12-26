@@ -170,6 +170,11 @@ person has reviewed since, against raygui 5.0's source:
   `rl::Window::open` or after the window closes. A `text_box` too narrow for any text, its
   width no more than its border and padding, is drawn as one not being edited: raygui's
   editing would scroll past the text's end.
+- **A font is its window's.** raygui keeps the one it draws with from call to call, and
+  `CloseWindow` frees raylib's default one, so in each window raygui is given the font raylib
+  has then: load a font or a style with one again. The properties of a style stay. With no
+  window open `get_text_width` gives 0, and a style with a font does not load, as no style
+  does once a window has closed: that panics.
 - **Every control was run** in a window on ordinary, negative, zero, huge and NaN bounds and
   values, and on empty, long, many-item, many-line and icon-naming text.
 
