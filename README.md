@@ -12,10 +12,9 @@ gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.4.0" }
 std = { open = true }
 ```
 
-0.4.0 needs Dazzle 0.5.1 or later, as raylib's binding 0.5.0 does, or `dz` built from
-Dazzle's `master` of 2026-12-20 or later. On Dazzle 0.5.0, use 0.3.3, over raylib's binding
-0.3.3; on 0.4.1, 0.2.0. A program names the version of raylib's binding that this one is
-built over, since a program has one of each module.
+0.4.0 needs Dazzle 0.6 or later, as raylib's binding 0.5.0 does. On Dazzle 0.5.0, use 0.3.3,
+over raylib's binding 0.3.3; on 0.4.1, 0.2.0. A program names the version of raylib's binding
+that this one is built over, since a program has one of each module.
 
 ```dz
 fn main() {

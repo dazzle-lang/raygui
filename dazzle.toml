@@ -1,6 +1,7 @@
 [module]
 name    = "raygui"
 version = "0.4.0"
+dazzle  = "0.6"
 sources = ["src/**/*.dz"]
 
 # raygui 5.0's binding (spec §15.2), first written by `dz bind --strip-prefix Gui` from the
