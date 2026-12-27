@@ -7,4 +7,4 @@ sources = ["src/**/*.dz"]
 [dependencies]
 std = { open = true }
 gui = { path = "../.." }
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.0" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.1" }

@@ -7,12 +7,12 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.0" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.4.0" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.1" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.5.0" }
 std = { open = true }
 ```
 
-0.4.0 needs Dazzle 0.6 or later, as raylib's binding 0.5.0 does. On Dazzle 0.5.0, use 0.3.3,
+0.5.0 needs Dazzle 0.6 or later, as raylib's binding 0.5.1 does. On Dazzle 0.5.0, use 0.3.3,
 over raylib's binding 0.3.3; on 0.4.1, 0.2.0. A program names the version of raylib's binding
 that this one is built over, since a program has one of each module.
 
@@ -42,6 +42,14 @@ fn main() {
     }
 }
 ```
+
+## What 0.5.0 changed
+
+It is built over raylib's binding 0.5.1. `load_style` and `load_style_from_memory` return a
+`bool`: a style is checked before raygui reads it, and one raygui cannot read changes nothing
+and is `false`, as `load_icons` says it, where raygui read and wrote past its tables. raygui
+is given the open window's font, so a text measures the same in a second window as in the
+first; loading a style after a window has closed panics.
 
 ## What 0.4.0 changed
 
