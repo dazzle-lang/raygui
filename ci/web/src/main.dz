@@ -1,30 +1,38 @@
 // What CI builds for the web: raygui's controls, styled and with icons, over raylib, through
 // the parts of both bindings a web build changes.
 
-fn main() {
-    let mut window = rl::Window::open(480, 320, "raygui for Dazzle, on the web") or { e ->
-        eprintln!("{}", e.message)
-        return
-    }
+/// What the program keeps from one frame to the next.
+struct App {
+    pub window: rl::Window
+    pub save:   String
+    pub loud:   bool = true
+    pub volume: f32 = 0.7
+    pub clicks: i32 = 0
+}
+
+on start() !-> App {
+    let mut window = rl::Window::open(480, 320, "raygui for Dazzle, on the web") or return
     window.set_target_fps(60)
     gui::set_default_style(.TEXT_SIZE, 20)
     gui::set_text_alignment(.LABEL, .CENTER)
     gui::set_scroll_bar_side(.LEFT)
-    let mut loud = true
-    let mut volume: f32 = 0.7
-    let mut clicks = 0
-    while !window.should_close() {
-        let d = window.begin_drawing()
-        d.clear_background(.RAYWHITE)
-        gui::label(.{ x: 0.0, y: 10.0, width: 480.0, height: 30.0 }, "raygui on the web")
-        let save = gui::icon_text(.FILE_SAVE, "Save")
-        if gui::button(.{ x: 20.0, y: 50.0, width: 140.0, height: 40.0 }, save.as_cstr()) == .PRESSED {
-            clicks += 1
-        }
-        gui::check_box(.{ x: 20.0, y: 110.0, width: 24.0, height: 24.0 }, "Loud", &mut loud)
-        gui::slider_bar(.{ x: 100.0, y: 150.0, width: 240.0, height: 24.0 }, "Volume", "", &mut volume, 0.0, 1.0)
-        gui::draw_icon(.HEART, 400, 60, 4, .RED)
-        let status = format!("{} clicks", clicks)
-        gui::status_bar(.{ x: 0.0, y: 296.0, width: 480.0, height: 24.0 }, status.as_cstr())
+    return App{ window: window, save: gui::icon_text(.FILE_SAVE, "Save") }
+}
+
+on tick(app: &mut App) -> Flow {
+    if app.window.should_close() {
+        return .Stop
     }
+    let d = app.window.begin_drawing()
+    d.clear_background(.RAYWHITE)
+    gui::label(.{ x: 0.0, y: 10.0, width: 480.0, height: 30.0 }, "raygui on the web")
+    if gui::button(.{ x: 20.0, y: 50.0, width: 140.0, height: 40.0 }, app.save.as_cstr()) == .PRESSED {
+        app.clicks += 1
+    }
+    gui::check_box(.{ x: 20.0, y: 110.0, width: 24.0, height: 24.0 }, "Loud", &mut app.loud)
+    gui::slider_bar(.{ x: 100.0, y: 150.0, width: 240.0, height: 24.0 }, "Volume", "", &mut app.volume, 0.0, 1.0)
+    gui::draw_icon(.HEART, 400, 60, 4, .RED)
+    let status = format!("{} clicks", app.clicks)
+    gui::status_bar(.{ x: 0.0, y: 296.0, width: 480.0, height: 24.0 }, status.as_cstr())
+    return .Continue
 }

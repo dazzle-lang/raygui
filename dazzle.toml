@@ -1,12 +1,12 @@
 [module]
 name    = "raygui"
-version = "0.5.0"
-dazzle  = "0.6"
+version = "0.6.0"
+dazzle  = "0.7"
 sources = ["src/**/*.dz"]
 
 # raygui 5.0's binding (spec §15.2), first written by `dz bind --strip-prefix Gui` from the
 # header, over the raylib binding (D-0173). Programs depend on both, `gui = { git =
-# "https://github.com/dazzle-lang/raygui", version = "0.5.0" }` beside `rl`, and call
+# "https://github.com/dazzle-lang/raygui", version = "0.6.0" }` beside `rl`, and call
 # `gui::button` with an `rl::Rectangle`. raygui itself is the private dependency `native`,
 # built against the raylib the raylib binding builds (`uses`), and exports nothing: raygui's
 # enums and version are the binding's own, in `src/enums.dz` and `src/raygui.dz`. raylib's
@@ -14,7 +14,7 @@ sources = ["src/**/*.dz"]
 # each function still awaiting review.
 [dependencies]
 std    = { open = true }
-rl     = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.1", pub = true }
+rl     = { git = "https://github.com/dazzle-lang/raylib", version = "0.6.0", pub = true }
 native = { cpp = "raygui" }
 
 [build]

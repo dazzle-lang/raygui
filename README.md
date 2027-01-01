@@ -7,41 +7,52 @@ one it calls and its C declaration.
 
 ```toml
 [dependencies]
-rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.5.1" }
-gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.5.0" }
+rl  = { git = "https://github.com/dazzle-lang/raylib", version = "0.6.0" }
+gui = { git = "https://github.com/dazzle-lang/raygui", version = "0.6.0" }
 std = { open = true }
 ```
 
-0.5.0 needs Dazzle 0.6 or later, as raylib's binding 0.5.1 does. On Dazzle 0.5.0, use 0.3.3,
-over raylib's binding 0.3.3; on 0.4.1, 0.2.0. A program names the version of raylib's binding
+0.6.0 needs Dazzle 0.7, as raylib's binding 0.6.0 does, which until its release is a `dz` built
+from Dazzle's `master`. On Dazzle 0.6, use `version = "0.5.0"`, over raylib's binding 0.5.1; on
+0.5.0, 0.3.3, over raylib's binding 0.3.3; on 0.4.1, 0.2.0. A program names the version of raylib's binding
 that this one is built over, since a program has one of each module.
 
 ```dz
-fn main() {
-    let mut window = rl::Window::open(400, 200, "Dazzle + raygui") or { e ->
-        eprintln!("{}", e.message)
-        return
-    }
-    window.set_target_fps(60)
+struct App {
+    pub window: rl::Window
+    pub save:   String
+    pub clicks: i32 = 0
+    pub loud:   bool = false
+    pub volume: f32 = 0.5
+}
 
+on start() !-> App {
+    let mut window = rl::Window::open(400, 200, "Dazzle + raygui") or return
+    window.set_target_fps(60)
     gui::set_default_style(.TEXT_SIZE, 20)
-    let mut clicks = 0
-    let mut loud = false
-    let mut volume: f32 = 0.5
-    let save = gui::icon_text(.FILE_SAVE, "Save")
-    while !window.should_close() {
-        let d = window.begin_drawing()
-        d.clear_background(.RAYWHITE)
-        if gui::button(rl::Rectangle{ x: 20, y: 20, width: 120, height: 30 }, save.as_cstr()) == .PRESSED {
-            clicks += 1
-        }
-        gui::check_box(rl::Rectangle{ x: 20, y: 70, width: 20, height: 20 }, "Loud", &mut loud)
-        gui::slider_bar(rl::Rectangle{ x: 80, y: 110, width: 200, height: 20 }, "Volume", "", &mut volume, 0, 1)
-        let said = format!("{} clicks", clicks)
-        d.draw_text(said, 160, 26, 20, .DARKGRAY)
+    return App{ window: window, save: gui::icon_text(.FILE_SAVE, "Save") }
+}
+
+on tick(app: &mut App) -> Flow {
+    if app.window.should_close() {
+        return .Stop
     }
+    let d = app.window.begin_drawing()
+    d.clear_background(.RAYWHITE)
+    if gui::button(rl::Rectangle{ x: 20, y: 20, width: 120, height: 30 }, app.save.as_cstr()) == .PRESSED {
+        app.clicks += 1
+    }
+    gui::check_box(rl::Rectangle{ x: 20, y: 70, width: 20, height: 20 }, "Loud", &mut app.loud)
+    gui::slider_bar(rl::Rectangle{ x: 80, y: 110, width: 200, height: 20 }, "Volume", "", &mut app.volume, 0, 1)
+    d.draw_text(format!("{} clicks", app.clicks), 160, 26, 20, .DARKGRAY)
+    return .Continue
 }
 ```
+
+## What 0.6.0 changed
+
+It is built over raylib's binding 0.6.0, for Dazzle 0.7, where a program starts at `on start` and
+its frames are `on tick`: the program above is written so. raygui itself is as it was.
 
 ## What 0.5.0 changed
 
